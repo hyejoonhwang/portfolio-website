@@ -9,85 +9,99 @@
     <title>Play — Summer</title>
     <link rel="stylesheet" href="shared.css">
     <style>
-        /* ═══ PROJECT GRID ═══ */
-        .project-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--gap);
-            padding: var(--gap);
+        /* ═══ PLAY GRID ═══
+           Rows of two, laid out from Summer's sketch. Each row has its own column split and height,
+           and both thumbnails in a row share that height. Titles sit under the thumbnails.
+           Same width as the Work grid (about 75% of a 1440px screen). */
+        .play-grid {
+            width: 100%;
+            max-width: calc(1080px + 48px);
+            margin: 0 auto;
+            padding: 48px 24px 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
         }
 
-        .project-card {
-            position: relative;
-            border-radius: 4px;
-            overflow: hidden;
-            aspect-ratio: 16 / 9;
+        /* Page title: same voice as the Work headline, one size smaller so Work stays the main page */
+        .play-intro {
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-size: 1.5rem;
+            line-height: 1.35;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+            color: var(--text);
+            text-align: center;
+            max-width: 32em;
+            margin: 24px auto 16px;
+            text-wrap: balance;
+            animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both;
+        }
+
+        .play-intro .cutout { white-space: nowrap; } /* cutout letters are separate boxes, so keep each word whole */
+        /* Break after "connected🔗," on wider screens; phones wrap naturally */
+        .play-intro .line-break { display: none; }
+        @media (min-width: 900px) {
+            .play-intro .line-break { display: inline; }
+            .play-intro { max-width: 36em; }
+        }
+        .play-intro .keep-together { white-space: nowrap; } /* an emoji never wraps away from its word */
+        .play-intro strong { font-weight: 700; }
+
+        /* Small tilted emoji and hearts, same treatment as the hearts and hammer in the Work headline */
+        .play-intro .heart,
+        .play-intro .emoji {
+            display: inline-block;
+            vertical-align: middle;
+            margin: 0 2px;
+        }
+        .play-intro .heart { font-size: 0.65em; color: #F5542E; }
+        .play-intro .emoji { font-size: 0.85em; }
+
+        .play-rows {
+            container-type: inline-size;   /* row heights scale with the grid's width (cqw) */
+            display: flex;
+            flex-direction: column;
+            gap: 48px;
+        }
+
+        .play-row {
+            display: grid;
+            grid-template-columns: var(--cols);
+            gap: 32px;
+        }
+
+        /* Column split and height of each row, as a share of the grid width */
+        /* Row 1: Control My Laptop keeps its 16:9 at 70% width; Music Chat takes the same height in 30%, so it stands tall */
+        .row-1 { --cols: 7fr 3fr; --h: calc((100cqw - 32px) * 0.7 * 9 / 16); }
+        .row-2 { --cols: 25fr 75fr; --h: 28cqw; }   /* ShyFaceTime, Touch of Moss */
+        /* Row 3: two equal halves at 16:9, so the laptop mockups show uncropped */
+        .row-3 { --cols: 1fr 1fr; --h: calc((100cqw - 32px) / 2 * 9 / 16); }
+        .row-4 { --cols: 1fr 1fr; }                  /* Gutsy, half width */
+
+        .play-item {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
             text-decoration: none;
             color: var(--text);
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            padding: 20px 24px;
+            cursor: var(--cursor-link);
+        }
+
+        .play-thumb {
+            position: relative;
+            height: var(--h);
+            border-radius: 4px;
+            overflow: hidden;
             transition: opacity 0.4s ease;
         }
 
-        .project-card::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 50%;
-            background: linear-gradient(to top, rgba(255,255,255,0.85), transparent);
-            pointer-events: none;
-            border-radius: 0 0 4px 4px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
+        .row-4 .play-thumb { height: auto; aspect-ratio: 16 / 9; }
 
-        .project-card:hover::after {
-            opacity: 1;
-        }
+        .play-item:hover .play-thumb { opacity: 0.88; }
 
-        .project-card-info {
-            position: relative;
-            z-index: 1;
-        }
-
-        .project-card:hover { opacity: 0.88; }
-
-        .project-card-info {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            opacity: 0;
-            transform: translateY(5px);
-            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .project-card:hover .project-card-info {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .project-card-title {
-            font-family: 'LT Cushion', 'General Sans', sans-serif;
-            font-weight: 400;
-            font-size: 1.105rem;
-            letter-spacing: 0.01em;
-        }
-
-        .project-placeholder {
-            background: #F5F4F2;
-            aspect-ratio: 16 / 9;
-        }
-
-        /* Card backgrounds */
-        .card-sage {
-            background: none;
-        }
-
-        .project-card video {
+        .play-thumb video {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -95,107 +109,93 @@
             object-fit: cover;
         }
 
-        /* Gutsy card: small centered phone on accent background */
-        .card-gutsy { background: #EF7ED8; container-type: inline-size; }
-        .card-gutsy video {
-            --r: clamp(10px, 5.5cqw, 24px);
+        /* Same as the Work page: project name on its own line, smaller gray description under it */
+        .play-title {
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-weight: 400;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            letter-spacing: 0.005em;
+            color: var(--text-muted);
+            transition: color 0.3s ease;
+        }
+
+        .play-title strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 1.15rem;
+            line-height: 1.3;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .play-item:hover .play-title { color: var(--text); }
+
+        /* Tags under the description, same pills as the Work page */
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            list-style: none;
+            margin: -2px 0 0;
+            padding: 0;
+        }
+
+        .project-tags li {
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            line-height: 1;
+            color: var(--text-muted);
+            padding: 6px 10px 5px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        /* Gutsy card: the live view phone on the app's black, cropped by the card, with real app pieces floating around it (like BeeBud) */
+        .card-gutsy { background: #000; container-type: inline-size; }
+        .card-gutsy .g-phone {
             inset: auto;
-            width: auto;
-            height: 92%;
             left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            object-fit: contain;
-            border-radius: var(--r);
-            clip-path: inset(3px 5px 3px 3px round var(--r));
-        }
-
-        /* BeeBud card: the case-study hero film (three phones, the feed re-ranking), full bleed on the page ground */
-        .card-beebud { background: var(--bg); }
-
-        /* Talkspace card: hero walkthrough phone on Talkspace green, top of the phone showing like the case-study hero */
-        .card-talkspace { background: #005C65; container-type: inline-size; }
-        .card-talkspace picture { position: absolute; inset: 0; pointer-events: none; }
-        .card-talkspace img {
-            position: absolute;
-            height: 138%;
-            width: auto;
-            top: 8%;
-            left: 50%;
+            top: 7%;
+            width: 29cqw;
+            height: auto;
+            aspect-ratio: 480 / 962;
             transform: translateX(-50%);
-            border-radius: clamp(10px, 5.5cqw, 24px) clamp(10px, 5.5cqw, 24px) 0 0;
+            clip-path: inset(0.3% 4.4% 0 5% round 3.6cqw); /* trim the recording's black corners outside the bezel */
+            z-index: 1;
         }
-
-        /* Stagger animations */
-        .project-grid > :nth-child(1) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
-        .project-grid > :nth-child(2) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both; }
-        .project-grid > :nth-child(3) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
-        .project-grid > :nth-child(4) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
-        .project-grid > :nth-child(5) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
-        .project-grid > :nth-child(6) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both; }
-        .project-grid > :nth-child(7) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.30s both; }
-        .project-grid > :nth-child(8) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both; }
-        .project-grid > :nth-child(9) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both; }
-
-        /* ═══ PLAY GRID: three interlocking columns, card height follows its thumbnail.
-           Laptop mockups stay 16:9; ShyFaceTime, moss and the Music Chat crop absorb the difference
-           so the outer columns (16/11 + 16/9) match the middle one (4/5). ═══ */
-        .play-grid {
-            display: flex;
-            align-items: stretch;
+        .card-gutsy .g-float {
+            position: absolute;
+            height: auto;
+            border-radius: 0.6cqw;
+            outline: 1px solid rgba(255, 255, 255, 0.16); /* dark cards on black need an edge, not a shadow */
+            outline-offset: -1px;
+            pointer-events: none;
         }
+        .card-gutsy .g-soft { filter: blur(0.25cqw); opacity: 0.6; }
+        .card-gutsy .g-hormonal  { left: 5%;   top: 8%;     width: 13cqw; }
+        .card-gutsy .g-immune    { left: 9%;   top: 41%;    width: 30cqw; z-index: 2; }
+        .card-gutsy .g-metabolic { left: 20%;  bottom: -3%; width: 11cqw; }
+        .card-gutsy .g-score     { right: 6%;  top: 9%;     width: 21cqw; }
+        .card-gutsy .g-coffee    { right: 7%;  top: 45%;    width: 28cqw; z-index: 2; }
+        .card-gutsy .g-risk      { right: 5%;  bottom: -6%; width: 11cqw; }
 
-        .play-col {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: var(--gap);
-        }
 
-        .play-grid .project-card { aspect-ratio: var(--ar, 16 / 9); }
+        /* Rows fade in one after another */
+        .play-row:nth-child(1) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
+        .play-row:nth-child(2) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+        .play-row:nth-child(3) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both; }
+        .play-row:nth-child(4) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
 
-        /* The last card in each column stretches so all columns end level */
-        .play-col > .project-card:last-child { flex: 1 0 auto; }
-
-        .play-sf { --ar: 16 / 11; }   /* shyfacetime-wide.mp4: the square video padded to 16:11 in its own green, so the phone isn't cropped */
-        .play-mc { --ar: 4 / 5; }
-        .play-dy { --ar: 16 / 9; }
-        .play-df { --ar: 16 / 9; }
-        .play-tm { --ar: 16 / 11; }
-
-        .play-col > :nth-child(1) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both; }
-        .play-col > :nth-child(2) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
-
-        /* ═══ TABLET ═══ */
-        @media (max-width: 900px) {
-            .project-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        /* Touch screens can't hover, so their titles stay visible */
-        @media (hover: none) {
-            .project-card-info {
-                opacity: 1;
-                transform: none;
-            }
-        }
-
-        /* ═══ MOBILE ═══ */
+        /* ═══ MOBILE: one column, every thumbnail at 16:9 ═══ */
         @media (max-width: 640px) {
-            .project-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .play-grid { display: flex; flex-direction: column; gap: var(--gap); }
-            .play-col { display: contents; }
-            .play-col > .project-card:last-child { flex: none; }
-            .play-sf { order: 1; }
-            .play-mc { order: 2; }
-            .play-dy { order: 3; }
-            .play-df { order: 4; }
-            .play-tm { order: 5; }
+            .play-grid { padding: 24px 16px 56px; }
+            .play-intro { font-size: 1.25rem; margin: 8px auto 8px; }
+            .play-rows, .play-row { gap: 40px; }
+            .play-row { grid-template-columns: 1fr; }
+            .play-thumb { height: auto; aspect-ratio: 16 / 9; }
         }
     </style>
 </head>
@@ -223,45 +223,74 @@
 
     </div>
 
-    <div class="project-grid play-grid">
-        <div class="play-col">
-            <a href="/shyfacetime.html" class="project-card play-sf">
-                <video src="thumbnails/shyfacetime-wide.mp4" autoplay muted loop playsinline></video>
-                <div class="project-card-info">
-                    <span class="project-card-title">ShyFaceTime</span>
-                </div>
-            </a>
-            <a href="/dotyourstory.html" class="project-card play-dy">
-                <video src="thumbnails/dotyourstory-001.mp4" autoplay muted loop playsinline></video>
-                <div class="project-card-info">
-                    <span class="project-card-title">Dot Your Story</span>
-                </div>
-            </a>
-        </div>
-        <div class="play-col">
-            <a href="/musicchat.html" class="project-card play-mc">
-                <video src="thumbnails/musicchatapp-v01.mp4" autoplay muted loop playsinline></video>
-                <div class="project-card-info">
-                    <span class="project-card-title">Music Chat App</span>
-                </div>
-            </a>
-        </div>
-        <div class="play-col">
-            <a href="/dearflower.html" class="project-card play-df">
-                <video src="thumbnails/macbookmockup-dearflower.mp4" autoplay muted loop playsinline></video>
-                <div class="project-card-info">
-                    <span class="project-card-title">Dear Flower</span>
-                </div>
-            </a>
-            <a href="/touchofmoss.html" class="project-card play-tm">
-                <video src="thumbnails/touchofmoss.mp4" poster="thumbnails/touchofmoss-poster.jpg" autoplay muted loop playsinline></video>
-                <div class="project-card-info">
-                    <span class="project-card-title">Touch of Moss</span>
-                </div>
-            </a>
+    <div class="play-grid">
+        <h1 class="play-intro">Experiments with <span class="cutout">playful</span> interaction that help people feel <span class="keep-together">connected<span class="emoji" style="transform:rotate(-8deg)">&#x1F517;</span>,</span><br class="line-break"> from <span class="keep-together"><span class="heart" style="transform:rotate(-12deg)">&#x2764;</span><strong>loved</strong><span class="heart" style="transform:rotate(10deg)">&#x2764;</span></span> ones to strangers, from <span class="keep-together">people<span class="emoji" style="transform:rotate(6deg)">&#x1FAC2;</span></span> to <span class="keep-together">nature<span class="emoji" style="transform:rotate(-6deg)">&#x1F33F;</span>.</span></h1>
+        <div class="play-rows">
+            <div class="play-row row-1">
+                <a href="/controlmylaptop.html" class="play-item">
+                    <div class="play-thumb">
+                        <video src="controlmylaptop/card.mp4" poster="controlmylaptop/card-poster.webp" autoplay muted loop playsinline></video>
+                    </div>
+                    <span class="play-title"><strong>Control My Laptop</strong> A live site where strangers change my laptop’s brightness and volume</span>
+                    <ul class="project-tags" aria-label="Tags"><li>web app</li></ul>
+                </a>
+                <a href="/musicchat.html" class="play-item">
+                    <div class="play-thumb">
+                        <video src="thumbnails/musicchatapp-v01.mp4" autoplay muted loop playsinline></video>
+                    </div>
+                    <span class="play-title"><strong>Music Chat App</strong> A chat app where you talk in songs instead of texts</span>
+                    <ul class="project-tags" aria-label="Tags"><li>web app</li></ul>
+                </a>
+            </div>
+            <div class="play-row row-2">
+                <a href="/shyfacetime.html" class="play-item">
+                    <div class="play-thumb">
+                        <video src="thumbnails/shyfacetime-wide.mp4" autoplay muted loop playsinline></video>
+                    </div>
+                    <span class="play-title"><strong>ShyFaceTime</strong> A video call where you can never see the other person clearly</span>
+                    <ul class="project-tags" aria-label="Tags"><li>web app</li></ul>
+                </a>
+                <a href="/touchofmoss.html" class="play-item">
+                    <div class="play-thumb">
+                        <video src="thumbnails/touchofmoss.mp4" poster="thumbnails/touchofmoss-poster.jpg" autoplay muted loop playsinline></video>
+                    </div>
+                    <span class="play-title"><strong>Touch of Moss</strong> An interactive multisensory installation exploring the relationship between humans and nature</span>
+                    <ul class="project-tags" aria-label="Tags"><li>physical installation</li></ul>
+                </a>
+            </div>
+            <div class="play-row row-3">
+                <a href="/dotyourstory.html" class="play-item">
+                    <div class="play-thumb">
+                        <video src="thumbnails/dotyourstory-001.mp4" autoplay muted loop playsinline></video>
+                    </div>
+                    <span class="play-title"><strong>Dot Your Story</strong> A map of NYC where every dot holds someone’s story</span>
+                    <ul class="project-tags" aria-label="Tags"><li>web app</li></ul>
+                </a>
+                <a href="/dearflower.html" class="play-item">
+                    <div class="play-thumb">
+                        <video src="thumbnails/macbookmockup-dearflower.mp4" autoplay muted loop playsinline></video>
+                    </div>
+                    <span class="play-title"><strong>Dear Flower</strong> Digital flower bouquets with handwritten letters, sent to friends</span>
+                    <ul class="project-tags" aria-label="Tags"><li>web app</li></ul>
+                </a>
+            </div>
+            <div class="play-row row-4">
+                <a href="/gutsy.html" class="play-item">
+                    <div class="play-thumb card-gutsy">
+                        <img class="g-float g-soft g-hormonal" src="gutsy/c-hormonal.jpg" width="266" height="285" alt="">
+                        <img class="g-float g-immune" src="gutsy/c-immune.jpg" width="656" height="352" alt="">
+                        <img class="g-float g-soft g-metabolic" src="gutsy/c-metabolic.jpg" width="270" height="306" alt="">
+                        <video class="g-phone" src="gutsy/live-view.mp4" poster="gutsy/live-view-poster.jpg" autoplay muted loop playsinline></video>
+                        <img class="g-float g-score" src="gutsy/c-score.jpg" width="590" height="400" alt="">
+                        <img class="g-float g-coffee" src="gutsy/c-coffee.jpg" width="556" height="322" alt="">
+                        <img class="g-float g-soft g-risk" src="gutsy/c-risk.jpg" width="268" height="280" alt="">
+                    </div>
+                    <span class="play-title"><strong>Gutsy</strong> Reading your gut through a vitamin-sized smart pill</span>
+                    <ul class="project-tags" aria-label="Tags"><li>Figma Buildathon</li><li>prototype</li></ul>
+                </a>
+            </div>
         </div>
     </div>
-
     <footer class="site-footer">
         <div class="footer-who">
             <img src="images/summer-logo.svg" alt="">
