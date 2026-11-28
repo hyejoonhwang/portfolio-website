@@ -386,53 +386,65 @@ body.nav-open .mobile-nav a:nth-child(4) { animation: fadeUp 0.4s cubic-bezier(0
     .nav-links { display: none; }
     .hamburger { display: flex; }
 }
-/* ═══ FOOTER: quiet sign-off on Work, Play and About ═══ */
+/* ═══ FOOTER: hiring note and links, on Work and About ═══ */
 /* On pages shorter than the window, the footer still sits at the bottom */
 body:has(> .site-footer) { display: flex; flex-direction: column; min-height: 100vh; }
 body:has(> .site-footer) > :has(+ .site-footer) { margin-bottom: 48px; }
 
 .site-footer {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;       /* centered like the homepage intro */
+    gap: 28px;
     margin-top: auto;
-    padding: 20px 24px;
+    padding: 56px 24px 32px;
+    text-align: center;
+    /* A slight warm tint, full width, so the footer reads as its own section (the site's stone, mixed into the page color) */
+    background: color-mix(in srgb, var(--stone) 40%, var(--bg));
     font-family: 'LT Cushion', 'General Sans', sans-serif;
 }
 
-.footer-who {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.94rem;
+
+
+/* A sign-off line with one cutout word, then when I graduate and how to reach me, with the address in full */
+.footer-note { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.footer-title { font-size: 2rem; line-height: 1.2; letter-spacing: -0.01em; color: var(--text); }
+.footer-title .cutout { white-space: nowrap; }
+.footer-note p:not(.footer-title) { max-width: 36em; font-size: 1.1rem; line-height: 1.55; color: var(--text-muted); text-wrap: balance; }
+.footer-note a {
     color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.3s ease;
+    cursor: var(--cursor-link);
 }
+.footer-note a:hover { text-decoration-color: var(--text); }
+.footer-note .keep-line { white-space: nowrap; }   /* "or on LinkedIn." never leaves "LinkedIn." alone on a line */
+.footer-note a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-.footer-who img { height: 28px; width: auto; display: block; }
-.footer-where { color: var(--text-faint); font-size: 0.82rem; }
-
-.footer-links { display: flex; gap: 4px; margin-right: -10px; }
+/* Links in cutout letters, like the nav; hovering one runs the same color sweep */
+.footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 26px; }
 
 .footer-links a {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    color: var(--accent);
-    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-height: 40px;
+    font-size: 1.1rem;
+    text-decoration: none;
+    cursor: var(--cursor-link);
 }
 
-.footer-links a:hover { opacity: 0.7; transform: translateY(-2px); }
-.footer-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
-.footer-links svg { width: 20px; height: 20px; }
+.footer-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (max-width: 640px) {
-    .site-footer { padding: 16px 16px 24px; }
+    .site-footer { padding: 40px 16px 28px; gap: 24px; }
+    .footer-title { font-size: 1.6rem; }
+    .footer-note p:not(.footer-title) { font-size: 1rem; }
     body:has(> .site-footer) > :has(+ .site-footer) { margin-bottom: 32px; }
-    .footer-links { margin: 0 0 0 -10px; }  /* icons wrap under the name; line the first glyph up with the logo */
-    .footer-links a { width: 44px; height: 44px; }
+    .footer-links { gap: 4px 22px; }
+    .footer-links a { min-height: 44px; }
+}
+}
 }
