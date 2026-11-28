@@ -231,9 +231,10 @@
         }
 
         /* ═══ CARD BACKGROUNDS ═══ */
-        .p1 {
-            background: none;
-        }
+        /* Weave card: the same composition as the case-study hero, the AI document workflow
+           inset on the soft periwinkle from Weave's own AI banner */
+        .card-weave { background: #6E7FCF; display: grid; place-items: center; }
+        .card.card-weave video { position: static; inset: auto; width: 84%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; box-shadow: 0 16px 40px rgba(30, 40, 90, 0.28); }
 
         .project video {
             position: absolute;
@@ -365,8 +366,8 @@
                 </div>
             </a>
             <a href="/weave.html" class="project">
-                <div class="card p1">
-                    <video src="Weave/Principle 02.mp4" autoplay muted loop playsinline></video>
+                <div class="card card-weave">
+                    <video src="images/weave/cs/hero-ai-docs.mp4" poster="images/weave/cs/hero-ai-docs-poster.jpg" autoplay muted loop playsinline></video>
                 </div>
                 <div class="project-info">
                     <span class="project-title"><strong>Weave</strong> An AI workspace for companies finding and working with partners overseas</span>
