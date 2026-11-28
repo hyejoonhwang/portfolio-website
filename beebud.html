@@ -10,41 +10,42 @@
     <meta name="description" content="Find events that fit what you’re in the mood for.">
     <meta property="og:title" content="BeeBud">
     <meta property="og:image" content="/beebud/hero-feed-poster.webp">
-    <!-- Built against case-study-review-guide.md, on the same template as controlmylaptop.html.
-         Facts come from the BeeBud project folder (IA sessions 1-4, Maze study plan and report, prototype). -->
+    <!-- Same template and visual system as er-wiki.html and weave.html (solution first, after the portfolio review, Nov 2026).
+         Facts come from the BeeBud project folder (IA sessions 1-4, Maze study plan and report, prototype).
+         The longer version, with the competitive audit and flow diagrams, lives in git history. -->
     <link rel="stylesheet" href="shared.css">
-    <!-- Type matches the prototype: Roboto for headings and body. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- The sitemap only: its nodes are small copies of the app's components, so they keep the app's Roboto and icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block">
     <style>
         :root {
             --accent: #2B2BFF;          /* BeeBud cobalt */
+            --accent-soft: #E9E9FF;
             --gum: #FF9BE0;             /* BeeBud bubblegum */
             --gum-soft: #FFE6F7;
             --text-secondary: #5C5753;
             --line: #E8E6E3;
-            --panel: #F2F2F7;           /* BeeBud canvas */
             --surface: #FFFFFF;
+            --canvas: #F2F2F7;          /* BeeBud canvas */
+            --display: 'Crimson Pro', Georgia, serif;
 
-            /* BeeBud design system, mirrored from the prototype's tokens.css
-               (2026-11-07). Lilac means fit and only fit; neutral greys carry
-               everything else. 800 weight is for headlines and Fit numbers. */
-            --bb-ink: #12123A;          /* text, nav, main buttons */
-            --bb-muted: #57577E;        /* secondary text and small glyphs */
-            --bb-faint: #8A8AA3;        /* labels on cards */
-            --bb-on-cobalt: #C9C9FF;    /* secondary text on cobalt */
+            /* BeeBud's own tokens, for the diagrams drawn in its system (from the prototype's tokens.css) */
+            --bb-ink: #12123A;
+            --bb-muted: #57577E;
+            --bb-on-cobalt: #C9C9FF;
             --bb-gum-mid: #FFC2EC;
             --bb-gum-dark: #5C1747;
             --bb-fit: #E6E2FF;          /* fit, and only fit */
-            --bb-line: #B9B3E6;         /* connectors and tracks */
-            --bb-neutral: #F2F2F7;      /* neutral chip on white */
-            --bb-neutral-2: #E4E4EC;    /* neutral chip on canvas, disabled */
+            --bb-line: #B9B3E6;
+            --bb-neutral: #F2F2F7;
+            --bb-neutral-2: #E4E4EC;
             --bb-nav-icon: #A9A9C9;
-            --bb-w-strong: 700;         /* titles, names, card text */
-            --bb-w-label: 600;          /* chips, pills, tags */
-            --bb-w-fit: 800;            /* Fit numbers and headlines only */
+            --bb-w-strong: 700;
+            --bb-w-label: 600;
+            --bb-w-fit: 800;
 
             /* One spacing scale, by role (guide §8) */
             --s-label: 12px;
@@ -53,188 +54,116 @@
             --s-chapter: 96px;
             --s-part: 160px;
 
-            /* Five type sizes: 12 / 14 / 17 / 28 / 48 */
-            --t-label: 12px; --t-small: 14px; --t-body: 17px; --t-title: 28px; --t-hero: 48px;
-
-            --phone: 250px;             /* phone recordings and stills, guide §7 */
+            /* Type scale shared with weave.html, er-wiki.html and talkspace.html */
+            --t-body: 16px; --t-sub: 24px; --t-title: 36px; --t-hero: 48px;
         }
         @media (max-width: 760px) {
-            :root { --s-block: 32px; --s-chapter: 64px; --s-part: 96px; --t-title: 23px; --t-hero: 32px; }
+            :root { --s-block: 32px; --s-chapter: 64px; --s-part: 96px; --t-title: 28px; --t-hero: 36px; --t-sub: 20px; }
         }
 
-        main, .sidebar { font-family: 'Roboto', system-ui, -apple-system, sans-serif; }
+        .main-content, .sidebar { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
         h1, h2, h3 { text-wrap: balance; }
         p { text-wrap: pretty; }
+        figure { margin: 0; }
 
-        /* ═══ SIDE NAV: one word per chapter ═══ */
+        /* ═══ SIDE NAV ═══ */
         .sidebar { position: fixed; top: 0; left: 0; width: 180px; height: 100vh; padding: 120px 16px 40px 28px; z-index: 90; }
-        .sidebar-title { font-size: var(--t-label); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--text-faint); margin-bottom: var(--s-label); }
-        .sidebar-link { display: block; padding: 6px 0; font-size: var(--t-small); color: var(--text-faint); text-decoration: none; }
+        .sidebar-title { font-size: 15px; font-weight: 500; color: var(--text-faint); margin-bottom: var(--s-label); }
+        .sidebar-link { display: block; padding: 6px 0; font-size: 14px; color: var(--text-faint); text-decoration: none; }
         .sidebar-link:hover { color: var(--text); }
         .sidebar-link.active { color: var(--accent); font-weight: 600; }
         .sidebar-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        /* ═══ LAYOUT: two widths only, the full column and the side slot ═══ */
+        /* ═══ LAYOUT ═══ */
         .main-content { margin-left: 180px; }
         .col { max-width: 1000px; margin: 0 auto; padding: 0 40px; }
         .chapter { padding-top: var(--s-chapter); scroll-margin-top: 80px; }
         .part { padding-top: var(--s-part); }
 
-        /* ═══ TYPE ═══ */
-        .eyebrow { font-size: var(--t-label); font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: var(--s-label); }
-        h2 { font-family: 'Roboto', system-ui, sans-serif; font-size: var(--t-title); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; color: var(--text); margin-bottom: var(--s-body); max-width: 760px; }
-        .body { font-size: var(--t-body); line-height: 1.6; color: var(--text-secondary); max-width: 680px; }
-        .body + .body { margin-top: var(--s-body); }
-        .body strong { color: var(--text); font-weight: 600; }
+        /* ═══ TYPE: light Crimson Pro headings, 16px Plus Jakarta Sans body ═══ */
+        h2, h3, .hero h1, .caption strong, .meta-label, .next-project span:last-child {
+            font-family: var(--display); font-weight: 300; color: var(--text);
+        }
+        .hero h1 { font-weight: 400; font-size: var(--t-hero); line-height: 1.09; letter-spacing: -0.05em; margin-bottom: var(--s-label); }
+        h2 { font-size: var(--t-title); line-height: 1.09; letter-spacing: -0.05em; margin-bottom: 20px; max-width: 760px; }
+        h3 { font-size: var(--t-sub); line-height: 1.12; letter-spacing: -0.04em; }
+        .body, .hero-sub, .after-list p, .decision p, .change p { font-size: var(--t-body); line-height: 1.6; letter-spacing: -0.02em; color: var(--text-secondary); max-width: 680px; }
+        .body + .body, .decision p + p { margin-top: var(--s-body); }
         .body a { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
-        .caption { font-size: var(--t-small); line-height: 1.5; color: var(--text-muted); margin-top: var(--s-label); }
-        .caption strong { display: block; font-size: var(--t-label); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+        .summary { font-size: 20px; line-height: 1.55; letter-spacing: -0.015em; color: var(--text); max-width: 760px; }
+        .caption { margin-top: var(--s-label); font-size: 15px; line-height: 1.5; letter-spacing: -0.02em; color: var(--text-secondary); }
+        .caption strong { display: block; font-size: 22px; line-height: 1.1; letter-spacing: -0.04em; margin-bottom: 6px; }
         .caption--before strong { color: var(--text-faint); }
 
-        /* ═══ HERO: the real app, moving, between two stills; title and one-liner on the same screen ═══ */
-        /* Hero: a stageshow film of the prototype's Home feed (three phones on the page's own
-           ground, the middle one re-ranking as Deep conversations is tapped off). Phones get
-           their own narrower film. */
+        /* ═══ LABELS: one highlight for every label ═══ */
+        .eyebrow, .card-label, .next-project .eyebrow {
+            display: table; padding: 3px 8px; margin-bottom: 14px;
+            background: var(--accent-soft); color: var(--accent);
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em;
+        }
+
+        /* ═══ HERO: the Home feed re-ranking, title and one-liner on the same screen ═══ */
         .hero-video { display: block; width: min(100%, calc((100svh - 300px) * 1.7037)); height: auto; aspect-ratio: 920 / 540; margin: 24px auto 0; background: var(--bg); }
         .hero-video--compact { display: none; aspect-ratio: 358 / 460; }
         .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-top: 32px; }
-        .hero h1 { font-family: 'Roboto', system-ui, sans-serif; font-weight: 800; font-size: var(--t-hero); line-height: 1.05; letter-spacing: -0.04em; color: var(--text); margin-bottom: var(--s-label); }
-        .hero-sub { font-size: var(--t-body); line-height: 1.5; color: var(--text-secondary); max-width: 680px; }
-        .hero-links { display: flex; gap: 8px; flex-shrink: 0; }
-        .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 8px; font-size: var(--t-small); font-weight: 500; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--surface); }
-        .btn:hover { border-color: var(--text-faint); }
-        .btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .btn--primary:hover { opacity: 0.88; border-color: var(--accent); }
+        .btn { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 44px; padding: 0 20px; font-size: 14px; font-weight: 500; text-decoration: none; background: var(--accent); color: var(--surface); }
+        .btn:hover { opacity: 0.88; }
         .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-        /* ═══ SUMMARY + META ═══ */
-        .summary { font-size: 20px; line-height: 1.55; color: var(--text); max-width: 760px; }
-        .summary + .summary { margin-top: var(--s-body); }
-        .meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: var(--s-block); }
-        .meta > div { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border-radius: 18px; padding: 14px 16px 16px; }
-        .meta-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; background: #fff; color: var(--bb-ink); }
-        .meta-label { font: var(--bb-w-label) 12px/1 'Roboto', sans-serif; color: var(--bb-muted); margin-bottom: 4px; }
-        .meta-value { font: 600 14px/1.4 'Roboto', sans-serif; color: var(--bb-ink); }
+        /* ═══ META + BRIEF ═══ */
+        .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: var(--s-block); padding-bottom: var(--s-body); border-bottom: 1px solid var(--line); }
+        .meta-label { font-size: 20px; letter-spacing: -0.05em; margin-bottom: 4px; }
+        .meta-value { font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
 
-        /* ═══ ONE CARD LOOK: a tinted panel in BeeBud's canvas colour ═══ */
-        .panel { background: var(--panel); border-radius: 16px; padding: 20px 20px 24px; }
-        .panel-label { display: block; font-size: var(--t-label); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
-        .panel p { font-size: var(--t-body); line-height: 1.55; color: var(--text); }
-        .card-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-        .ps { margin-top: var(--s-chapter); }
-        /* Problem / Solution in BeeBud's system: a generic popularity card vs. a cobalt BeeBud card */
-        .ps-card { display: flex; flex-direction: column; gap: 16px; border-radius: 24px; padding: 22px 24px 24px; }
-        .ps-card p { font-size: var(--t-body); line-height: 1.5; }
-        .ps-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font: var(--bb-w-label) 13px/1 'Roboto', sans-serif; }
-        .ps-tag .ms { font-size: 17px; }
-        .ps-card--problem { background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--text); }
-        .ps-card--problem .ps-tag { background: var(--bb-neutral-2); color: var(--bb-muted); }
-        .ps-card--solution { background: var(--accent); color: #fff; }
-        .ps-card--solution .ps-tag { background: var(--gum); color: var(--bb-ink); }
-        .ps-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-        .ps-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 10px; font: var(--bb-w-label) 12px/1 'Roboto', sans-serif; }
-        .ps-card--problem .ps-chip { background: var(--bb-neutral); color: var(--bb-faint); }
-        .ps-card--solution .ps-chip { background: var(--gum-soft); color: var(--bb-ink); }
-        .ps-foot { display: flex; align-items: flex-end; gap: 12px; margin-top: auto; }
-        .ps-foot .ps-chips { margin-top: 0; flex: 1; }
-        .ps-fit { flex: none; width: 60px; height: 60px; border-radius: 16px; background: var(--bb-fit); color: var(--bb-ink); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font: var(--bb-w-fit) 22px/0.9 'Roboto', sans-serif; letter-spacing: -0.04em; }
-        /* Ending cards: the learning shows the 2-of-4 it rests on; next time shows how short recruiting fell */
-        .ps-card--learned { background: var(--gum-soft); color: var(--bb-ink); }
-        .ps-card--learned .ps-tag { background: var(--bb-ink); color: #fff; }
-        .ps-card--next { background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--bb-ink); }
-        .ps-card--next .ps-tag { background: var(--bb-neutral); color: var(--bb-ink); }
-        .ps-stat { display: flex; align-items: center; gap: 10px; margin-top: auto; font: 500 12px/1.3 'Roboto', sans-serif; color: var(--bb-muted); }
-        .ps-stat .avs { display: flex; }
-        .ps-stat .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; border: 2px solid var(--gum-soft); background: var(--bb-ink); color: #fff; }
-        .ps-stat .av + .av { margin-left: -6px; }
-        .ps-stat .av--miss { background: #fff; color: var(--bb-line); }
-        .ps-bar { margin-top: auto; }
-        .ps-bar-track { position: relative; height: 10px; border-radius: 999px; background: var(--bb-neutral); overflow: hidden; }
-        .ps-bar-track i { position: absolute; inset: 0 auto 0 0; width: 16.7%;   /* 5 of a 30-person track */ border-radius: 999px; background: var(--bb-ink); }
-        .ps-bar-track b { position: absolute; inset: 0 0 0 auto; width: 17%; background: repeating-linear-gradient(-45deg, var(--bb-neutral-2) 0 4px, transparent 4px 8px); }
-        .ps-bar-legend { display: flex; justify-content: space-between; margin-top: 6px; font: 500 12px/1.3 'Roboto', sans-serif; color: var(--bb-muted); }
-        .ps-fit i { display: block; margin-top: 3px; font: var(--bb-w-label) 11px/1 'Roboto', sans-serif; font-style: normal; letter-spacing: 0; }
+        /* Two serif statements under one rule: Problem / Solution, and the research contrast */
+        .ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: var(--s-chapter); padding-top: 24px; border-top: 1px solid var(--line); }
+        .ps p:not(.card-label) { font-family: var(--display); font-weight: 300; font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); }
+        .ps--quotes { margin-top: var(--s-block); }
+        .ps--quotes q { quotes: '\201C' '\201D'; }
+        .ps--quotes > div:first-child p:not(.card-label) { color: var(--text-muted); }
 
-        /* Numbered change cards */
-        /* What a tester said → what I changed, as a tester's comment bubble and a BeeBud card */
-        .changes { background: var(--panel); border-radius: 24px; padding: 20px 20px 24px; color: var(--bb-ink); }
-        .changes-head, .change { display: grid; grid-template-columns: 30px minmax(0, 1fr) 24px minmax(0, 1fr); gap: 12px; align-items: center; }
-        .changes-head { margin-bottom: 14px; }
-        .changes-head .ps-tag { height: 28px; }
-        .changes-head .t-heard { grid-column: 2; background: #fff; color: var(--bb-ink); }
-        .changes-head .t-changed { grid-column: 4; background: var(--gum); color: var(--bb-ink); }
-        .change + .change { margin-top: 10px; }
-        .change .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: var(--bb-w-strong) 13px/1 'Roboto', sans-serif; }
-        .heard { display: flex; align-items: flex-start; gap: 10px; background: #fff; border-radius: 18px 18px 18px 6px; padding: 12px 14px; height: 100%; }
-        .heard .who { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--bb-neutral); color: var(--bb-muted); display: grid; place-items: center; font-size: 16px; }
-        .heard q { font: 400 14px/1.45 'Roboto', sans-serif; color: var(--bb-muted); quotes: '\201C' '\201D'; }
-        .heard--me .who { background: var(--bb-ink); color: #fff; }
-        .heard--me q { quotes: none; }
-        .change .to { color: var(--bb-line); font-size: 22px; justify-self: center; }
-        .changed { display: flex; align-items: flex-start; gap: 10px; background: var(--gum-soft); border-radius: 18px; padding: 12px 14px; height: 100%; }
-        .changed .ms { flex: none; font-size: 20px; color: var(--bb-ink); font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24; margin-top: 1px; }
-        .changed p { font: 600 15px/1.4 'Roboto', sans-serif; color: var(--bb-ink); }
-
-        /* ═══ VISUALS ═══ */
+        /* ═══ VISUALS: square corners everywhere ═══ */
         .visual { margin-top: var(--s-block); }
-        .phone { display: block; width: var(--phone); max-width: 100%; height: auto; aspect-ratio: 600 / 1298; object-fit: cover; object-position: top center; border-radius: 28px; border: 1px solid var(--line); background: var(--panel); }
-        .phones { display: flex; justify-content: center; gap: 48px; }
-        .phones figure { margin: 0; width: var(--phone); }
-        .phones--4 { gap: 20px; }
-        .phones--4 figure { width: calc((100% - 60px) / 4); max-width: var(--phone); }
-        .phones--4 .phone { width: 100%; border-radius: 12px; }
-        .phones--demo .phone { border-radius: 22px; }
+        .phone { display: block; width: 100%; height: auto; aspect-ratio: 600 / 1298; object-fit: cover; object-position: top center; border: 1px solid var(--line); background: var(--canvas); }
+        .phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+        .shot--before { opacity: 0.6; }
+        .demo-links { margin-top: var(--s-block); }
 
-        /* ═══ RESEARCH: the audit as BeeBud rows ═══ */
-        .audit { background: var(--panel); border-radius: 24px; padding: 14px 16px 16px; color: var(--bb-ink); }
-        .audit-row { display: grid; grid-template-columns: 1.1fr 1.6fr 1fr 1fr; gap: 12px; align-items: center; }
-        .audit-head { padding: 4px 14px 10px; font: var(--bb-w-label) 12px/1.3 'Roboto', sans-serif; color: var(--bb-muted); }
-        .audit-body .audit-row { background: #fff; border-radius: 16px; padding: 12px 14px; }
-        .audit-body .audit-row + .audit-row { margin-top: 8px; }
-        .audit-app { font: var(--bb-w-strong) 15px/1.2 'Roboto', sans-serif; letter-spacing: -0.01em; }
-        .audit-app small { display: block; margin-top: 2px; font: 500 12px/1.3 'Roboto', sans-serif; letter-spacing: 0; color: var(--bb-muted); }
-        .audit .k { display: none; }
-        .a-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 10px; border-radius: 10px; background: var(--bb-neutral); font: var(--bb-w-label) 12px/1.25 'Roboto', sans-serif; }
-        .yn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px; border-radius: 999px; font: var(--bb-w-label) 12px/1 'Roboto', sans-serif; }
-        .yn .ms { font-size: 15px; }
-        .yn--no { background: var(--bb-neutral-2); color: var(--bb-faint); }
-        .yn--yes { background: var(--bb-ink); color: #fff; }
-        .audit-row--bb { background: var(--accent) !important; color: #fff; }
-        .audit-row--bb small { color: var(--bb-on-cobalt); }
-        .audit-row--bb .a-chip { background: var(--gum-soft); color: var(--bb-ink); }
-        .audit-row--bb .yn--yes { background: var(--gum); color: var(--bb-ink); }
-        /* What feeds can say vs. what none can */
-        .tell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .tell > div { border-radius: 20px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
-        .tell-can { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
-        .tell-cant { background: var(--gum-soft); }
-        .tell .ps-tag { height: 28px; }
-        .tell-can .ps-tag { background: var(--bb-neutral-2); color: var(--bb-muted); }
-        .tell-cant .ps-tag { background: var(--bb-ink); color: #fff; }
-        .tell q { font: 700 17px/1.4 'Roboto', sans-serif; letter-spacing: -0.01em; color: var(--bb-ink); quotes: '\201C' '\201D'; }
-        .tell-can q { color: var(--bb-muted); }
+        /* ═══ DECISIONS: heading on the left, reasoning on the right, opened by rules ═══ */
+        .decision { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+        .decision + .decision, .visual + .decision { margin-top: var(--s-chapter); }
+        .decision h3 .d-num { display: block; margin-bottom: 6px; color: var(--accent); }
+        /* Decisions 2 and 3: a cropped recording of the screen they describe, under the heading */
+        .decision-clip { display: block; width: 100%; max-width: 280px; height: auto; aspect-ratio: 780 / 1120; margin-top: 24px; border: 1px solid var(--line); background: var(--canvas); }
 
-        /* ═══ MODEL: ten dimensions, and how much a new event's score can be trusted ═══ */
-        .dims { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; list-style: none; background: var(--panel); border-radius: 24px; padding: 14px; }
-        .dim { background: #fff; border-radius: 16px; padding: 12px 12px 12px; color: var(--bb-ink); }
-        .dim b { display: block; font: var(--bb-w-strong) 14px/1.2 'Roboto', sans-serif; letter-spacing: -0.01em; margin-bottom: 10px; }
-        .dim-bar { display: flex; gap: 3px; } .dim-bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--bb-gum-mid); } .dim-bar i:nth-child(3) { background: var(--bb-ink); }
-        .dim-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font: 500 11px/1.25 'Roboto', sans-serif; color: var(--bb-muted); }
+        /* The ten preferences, drawn as the app's five-step scales */
+        .dims { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; list-style: none; background: var(--line); border: 1px solid var(--line); }
+        .dim { background: var(--surface); padding: 14px 14px 16px; color: var(--bb-ink); }
+        .dim b { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; margin-bottom: 10px; }
+        .dim-bar { display: flex; gap: 3px; }
+        .dim-bar i { flex: 1; height: 6px; background: var(--bb-gum-mid); }
+        .dim-bar i:nth-child(3) { background: var(--bb-ink); }
+        .dim-ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 12px; line-height: 1.3; color: var(--bb-muted); }
         .dim-ends span:last-child { text-align: right; }
-        .trust { background: var(--panel); border-radius: 24px; padding: 18px 18px 16px; color: var(--bb-ink); }
-        .trust-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; align-items: center; }
-        .trust-row + .trust-row { margin-top: 12px; }
-        .trust-row > span { font: var(--bb-w-strong) 14px/1.25 'Roboto', sans-serif; }
-        .trust-row > span small { display: block; margin-top: 2px; font: 500 12px/1.3 'Roboto', sans-serif; color: var(--bb-muted); }
-        .trust-bar { display: flex; height: 38px; border-radius: 12px; overflow: hidden; font: var(--bb-w-label) 12px/1 'Roboto', sans-serif; }
+        /* How a Fit Score is weighted, before and after people rate the event */
+        .trust { margin-top: var(--s-body); }
+        .trust-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: center; }
+        .trust-row + .trust-row { margin-top: 10px; }
+        .trust-row > span { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--text); }
+        .trust-row > span small { display: block; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+        .trust-bar { display: flex; height: 38px; font-size: 13px; font-weight: 600; color: var(--bb-ink); }
         .trust-bar span { display: flex; align-items: center; padding: 0 12px; white-space: nowrap; }
-        .tb-int { background: var(--bb-neutral-2); } .tb-beh { background: var(--gum); justify-content: flex-end; }
+        .tb-int { background: var(--bb-neutral-2); }
+        .tb-beh { background: var(--gum); justify-content: flex-end; }
 
-        /* ═══ SITEMAP, drawn in BeeBud's own system (Gummy Pop tokens) ═══
-           ink = nav and main buttons, cobalt = events, bubblegum = you and your people,
-           lilac = fit. Each node is a tiny version of the component that lives there. */
+        /* ═══ SITEMAP, drawn in BeeBud's own system ═══
+           ink = nav and main buttons, cobalt = events, bubblegum = you and your people, lilac = fit.
+           Each node is a tiny version of the component that lives there, so the nodes keep the app's
+           rounded shapes; the frame around them is square like the rest of the page. */
         .sm { --ink: var(--bb-ink); --cobalt: var(--accent); --lilac: var(--bb-fit); --line-bb: var(--bb-line); --muted-bb: var(--bb-muted);
-              background: var(--panel); border-radius: 24px; padding: 28px 24px 32px; color: var(--ink); }
+              background: var(--canvas); padding: 28px 24px 32px; color: var(--ink); font-family: 'Roboto', system-ui, sans-serif; }
+        .sm * { font-family: inherit; }
+        .sm .ms { font-family: 'Material Symbols Rounded'; }
         .ms { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal;
               text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 500, 'opsz' 24; }
         .sm-top { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; color: var(--muted-bb); }
@@ -242,27 +171,24 @@
         .sm-bell { position: relative; width: 40px; height: 40px; border-radius: 14px; background: #fff; display: grid; place-items: center; font-size: 20px; color: var(--ink); }
         .dot::after { content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--gum); }
         .sm-bell.dot::after { top: 8px; right: 9px; border: 2px solid #fff; }
-        /* the root: BeeBud's floating nav, with labels */
         .sm-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 7px; border-radius: 999px; background: var(--ink); }
-        .sm-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; color: #fff; font: var(--bb-w-label) 14px/1 'Roboto', sans-serif; }
+        .sm-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; color: #fff; font-size: 14px; font-weight: 600; line-height: 1; }
         .sm-tab .ms { font-size: 22px; color: var(--bb-nav-icon); }
         .sm-tab--home { background: var(--gum); color: var(--ink); }
         .sm-tab--home .ms { color: var(--ink); font-variation-settings: 'FILL' 1, 'wght' 500, 'opsz' 24; }
         .ic { position: relative; display: inline-flex; }
         .ic.dot::after { top: -1px; right: -3px; border: 2px solid var(--ink); }
-        /* branches */
         .sm-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
         .sm-col { position: relative; list-style: none; padding: 20px 0 0 22px; }
-        .sm-col::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 26px; width: 2px; border-radius: 2px; background: var(--line-bb); }
+        .sm-col::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 26px; width: 2px; background: var(--line-bb); }
         .sm-node { position: relative; margin-top: 12px; }
         .sm-node:first-child { margin-top: 0; }
         .sm-node::before { content: ""; position: absolute; left: -14px; top: 26px; width: 14px; height: 2px; background: var(--line-bb); }
         .sm-head { display: none; }
-        /* node shapes, borrowed from the app */
-        .n { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px; border-radius: 18px; background: #fff; font: var(--bb-w-strong) 14px/1.15 'Roboto', sans-serif; letter-spacing: -0.01em; }
-        .n small { display: block; margin-top: 3px; font: 500 11px/1.3 'Roboto', sans-serif; letter-spacing: 0; color: var(--muted-bb); }
+        .n { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px; border-radius: 18px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+        .n small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; line-height: 1.3; letter-spacing: 0; color: var(--muted-bb); }
         .n .grow { flex: 1; min-width: 0; }
-        .n--chip { display: inline-flex; min-height: 0; padding: 10px 14px; border-radius: 14px; background: var(--gum); font: var(--bb-w-label) 13px/1 'Roboto', sans-serif; }
+        .n--chip { display: inline-flex; min-height: 0; padding: 10px 14px; border-radius: 14px; background: var(--gum); font-size: 13px; font-weight: 600; line-height: 1; }
         .n--event { background: var(--cobalt); color: #fff; }
         .n--event small { color: var(--bb-on-cobalt); }
         .n--people { background: var(--gum); }
@@ -270,42 +196,61 @@
         .n--you { background: var(--gum-soft); flex-wrap: wrap; }
         .n--locked { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); }
         .sq { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--cobalt); color: #fff; display: grid; place-items: center; font-size: 18px; }
-        .fitmini { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--lilac); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font: var(--bb-w-fit) 13px/0.9 'Roboto', sans-serif; }
-        .fitmini i { display: block; font: var(--bb-w-label) 8px/1 'Roboto', sans-serif; font-style: normal; margin-top: 2px; }
-        .pill { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font: var(--bb-w-label) 12px/1 'Roboto', sans-serif; background: var(--ink); color: #fff; }
-        .pill--soft { background: var(--bb-neutral); color: var(--ink); }
-        .pill--white { background: #fff; color: var(--ink); }
-        .av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: var(--bb-w-strong) 12px/1 'Roboto', sans-serif; background: var(--gum-soft); color: var(--ink); border: 2px solid #fff; }
+        .fitmini { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--lilac); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: 13px; font-weight: 800; line-height: 0.9; }
+        .fitmini i { display: block; font-size: 8px; font-weight: 600; line-height: 1; font-style: normal; margin-top: 2px; }
+        .pill { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1; background: var(--ink); color: #fff; }
+        .pill--soft { background: var(--bb-neutral-2); color: var(--ink); }
+        .av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; line-height: 1; background: var(--gum-soft); color: var(--ink); border: 2px solid #fff; }
         .av--c { background: var(--cobalt); color: #fff; }
         .avs { display: flex; flex: none; } .avs .av + .av { margin-left: -10px; }
         .segs { display: flex; gap: 4px; width: 100%; margin-top: 2px; } .segs i { flex: 1; height: 5px; border-radius: 3px; background: var(--gum); } .segs i.on { background: var(--ink); }
         .sm-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 24px; font-size: 12px; color: var(--muted-bb); }
         .sm-key span { display: inline-flex; align-items: center; gap: 6px; }
-        .sm-key span::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--c); }
+        .sm-key span::before { content: ""; width: 12px; height: 12px; background: var(--c); }
 
-        /* Small explainer flow, live text */
-        .flow-wrap { margin-top: var(--s-block); }
-        /* Flows as BeeBud nodes: icon square in its meaning colour, connectors in lilac */
-        .flow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 26px; list-style: none; background: var(--panel); border-radius: 24px; padding: 16px; }
-        .flow-step { position: relative; display: flex; flex-direction: column; gap: 10px; background: #fff; border-radius: 18px; padding: 12px 12px 14px; font: var(--bb-w-strong) 14px/1.2 'Roboto', sans-serif; letter-spacing: -0.01em; color: var(--bb-ink); }
-        .flow-step small { display: block; margin-top: 3px; font: 500 12px/1.35 'Roboto', sans-serif; letter-spacing: 0; color: var(--bb-muted); }
-        .flow-step:not(:last-child)::after { content: "arrow_forward"; font-family: 'Material Symbols Rounded'; font-size: 20px; line-height: 1; color: var(--bb-line);
-            position: absolute; right: -24px; top: 50%; transform: translateY(-50%); }
-        .flow-step.plus::after { content: "add"; }
-        .fi { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; color: #fff; background: var(--bb-ink); }
-        .fi--event { background: var(--accent); } .fi--you { background: var(--gum); color: var(--bb-ink); } .fi--fit { background: var(--bb-fit); color: var(--bb-ink); font: var(--bb-w-fit) 13px/1 'Roboto', sans-serif; }
-        .flow-step--focus { background: var(--gum-soft); } .flow-step--fit { background: var(--bb-fit); } .flow-step--fit .fi { background: #fff; }
+        /* ═══ TESTING: what I heard, then what I changed, one row each ═══ */
+        .changes { border-bottom: 1px solid var(--line); }
+        .changes-head, .change { display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+        .changes-head { padding-bottom: 4px; }
+        .changes-head .card-label { margin-bottom: 0; justify-self: start; }
+        .changes-head .card-label:first-child { grid-column: 2; }
+        .change { padding: 20px 0; border-top: 1px solid var(--line); align-items: baseline; }
+        .change .num { font-family: var(--display); font-size: var(--t-sub); color: var(--accent); }
+        .change q { font-family: var(--display); font-weight: 300; font-size: 22px; line-height: 1.25; letter-spacing: -0.03em; color: var(--text); quotes: '\201C' '\201D'; }
+        .change .mine { font-family: var(--display); font-weight: 300; font-size: 22px; line-height: 1.25; letter-spacing: -0.03em; color: var(--text-muted); }
+        .change p strong { color: var(--text); font-weight: 600; }
+
+        /* ═══ LEARNINGS: heading on the left, a stack of learnings on the right, opened by rules ═══ */
+        .learn-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; align-items: start; }
+        .learn-list { display: grid; gap: 40px; }
+        .learn { padding-top: 24px; border-top: 1px solid var(--line); }
+        .learn:first-child { border-top-color: var(--text); }
+        .learn h3 { margin-bottom: 8px; }
+        .learn p { font-size: var(--t-body); line-height: 1.6; letter-spacing: -0.02em; color: var(--text-secondary); }
+        .after-list { margin-top: var(--s-block); border-top: 1px solid var(--line); }
+        .after-list > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; padding: var(--s-body) 0; border-bottom: 1px solid var(--line); }
+        .after-list .meta-label { margin: 3px 0 0; }
+        .after-list p { color: var(--text); max-width: none; }
 
         /* Next project */
         .next-project { display: block; margin-top: var(--s-chapter); padding: 32px 0 80px; border-top: 1px solid var(--line); text-decoration: none; }
-        .next-project .eyebrow { color: var(--text-faint); }
-        .next-project span:last-child { font-family: 'Roboto', system-ui, sans-serif; font-weight: var(--bb-w-strong); letter-spacing: -0.03em; font-size: var(--t-title); color: var(--text); }
+        .next-project span:last-child { font-size: var(--t-title); letter-spacing: -0.05em; }
         .next-project:hover span:last-child { color: var(--accent); }
 
         /* ═══ RESPONSIVE ═══ */
         @media (max-width: 1024px) {
             .sidebar { display: none; }
             .main-content { margin-left: 0; }
+        }
+        /* Narrow laptops and tablets: four sitemap columns get too tight, so it goes two by two, each column with its own tab */
+        @media (max-width: 1250px) {
+            .sm-nav { display: none; }
+            .sm-top { justify-content: flex-start; }
+            .sm-cols { grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+            .sm-col { padding-top: 0; }
+            .sm-col::before { top: 46px; }
+            .sm-head { display: inline-flex; margin: 0 0 12px -22px; height: 44px; padding: 0 18px; background: var(--ink); }
+            .sm-head.sm-tab--home { background: var(--gum); }
         }
         @media (max-width: 760px) {
             .col { padding: 0 16px; }
@@ -314,27 +259,16 @@
             .hero { flex-direction: column; align-items: flex-start; }
             .summary { font-size: var(--t-body); }
             .meta { grid-template-columns: 1fr 1fr; }
-            .card-row { grid-template-columns: 1fr; }
-            .changes { padding: 16px 12px 18px; }
-            .changes-head { display: none; }
-            .change { grid-template-columns: 30px minmax(0, 1fr); row-gap: 4px; align-items: start; }
-            .change .to { grid-column: 2; transform: rotate(90deg); font-size: 18px; }
-            .change .changed { grid-column: 2; }
-            .change + .change { margin-top: 18px; }
-            /* Two phones per row on phones */
-            .phones { gap: 12px; }
-            .phones figure { width: calc(50% - 6px); }
-            .phones--4 { flex-wrap: wrap; row-gap: var(--s-block); }
-            .phones--4 figure { width: calc(50% - 6px); }
-            .phone { border-radius: 20px; }
-            .audit-head { display: none; }
-            .audit-row { grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: start; }
-            .audit-row > :nth-child(1), .audit-row > :nth-child(2) { grid-column: 1 / -1; }
-            .audit .k { display: block; font: var(--bb-w-label) 12px/1.2 'Roboto', sans-serif; color: var(--bb-faint); margin-bottom: 3px; }
-            .audit-row--bb .k { color: var(--bb-on-cobalt); }
-            .tell { grid-template-columns: 1fr; }
-            .dims { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 8px; }
-            .trust-row { grid-template-columns: 1fr; gap: 8px; }
+            .ps { grid-template-columns: 1fr; gap: 32px; }
+            .phones { grid-template-columns: 1fr 1fr; gap: var(--s-block) 12px; }
+            .caption strong { font-size: 20px; }
+            .decision { grid-template-columns: 1fr; gap: var(--s-label); }
+            /* On a phone the clip comes after the text it illustrates */
+            .decision-side { display: contents; }
+            .decision--clip > div:not(.decision-side) { order: 1; }
+            .decision-clip { order: 2; margin-top: 0; max-width: 320px; }
+            .dims { grid-template-columns: 1fr 1fr; }
+            .trust-row { grid-template-columns: 1fr; gap: 6px; }
             .sm { padding: 20px 16px 24px; }
             .sm-nav { display: none; }
             .sm-top { justify-content: flex-start; }
@@ -343,10 +277,11 @@
             .sm-col::before { top: 46px; }
             .sm-head { display: inline-flex; margin: 0 0 12px -22px; height: 44px; padding: 0 18px; background: var(--ink); }
             .sm-head.sm-tab--home { background: var(--gum); }
-            .flow { grid-auto-flow: row; grid-auto-columns: auto; gap: 22px; padding: 12px; }
-            .flow-step { flex-direction: row; align-items: center; }
-            .flow-step:not(:last-child)::after { right: auto; left: 22px; top: auto; bottom: -21px; transform: none; }
-            .fi { flex: none; }
+            .changes-head { display: none; }
+            .change { grid-template-columns: 28px minmax(0, 1fr); gap: 8px 12px; }
+            .change p { grid-column: 2; }
+            .learn-split { grid-template-columns: 1fr; gap: 0; }
+            .after-list > div { grid-template-columns: 1fr; gap: 4px; }
         }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
@@ -365,7 +300,6 @@
         <span></span><span></span><span></span>
     </button>
 </nav>
-
 <div class="mobile-nav">
     <a href="/"><span class="cutout">work</span></a>
     <a href="/play.html"><span class="cutout">play</span></a>
@@ -376,14 +310,11 @@
 <aside class="sidebar" aria-label="On this page">
     <p class="sidebar-title">On this page</p>
     <a href="#overview" class="sidebar-link active">Overview</a>
+    <a href="#product" class="sidebar-link">How it works</a>
     <a href="#research" class="sidebar-link">Research</a>
-    <a href="#model" class="sidebar-link">Model</a>
-    <a href="#matching" class="sidebar-link">Home feed</a>
-    <a href="#buddies" class="sidebar-link">Beebuddies</a>
-    <a href="#structure" class="sidebar-link">Structure</a>
+    <a href="#decisions" class="sidebar-link">Decisions</a>
     <a href="#testing" class="sidebar-link">Testing</a>
-    <a href="#demo" class="sidebar-link">Demo</a>
-    <a href="#learned" class="sidebar-link">Reflection</a>
+    <a href="#learned" class="sidebar-link">Learnings</a>
 </aside>
 
 <main class="main-content">
@@ -397,163 +328,146 @@
             <h1>BeeBud</h1>
             <p class="hero-sub">Find events that fit what you’re in the mood for.</p>
         </div>
-        <div class="hero-links">
-            <a class="btn btn--primary" href="https://beebud.vercel.app" target="_blank" rel="noopener">Try the prototype &nearr;</a>
-        </div>
+        <a class="btn" href="https://beebud.vercel.app" target="_blank" rel="noopener">Try the prototype &nearr;</a>
     </header>
 </div>
 
-<!-- ═══ SUMMARY + META ═══ -->
+<!-- ═══ META + THE BRIEF ═══ -->
 <div class="col">
-    <section style="padding-top: var(--s-chapter);" aria-labelledby="summary-title">
-        <p class="eyebrow">Overview</p>
-        <h2 id="summary-title">How do you know if you’ll enjoy an event before you get there?</h2>
-        <p class="summary">Two events can both be about jazz. One is a small listening session. The other is a packed show. If all you know is the genre, it’s hard to tell which one you’d rather go to.</p>
-        <p class="summary">I designed BeeBud to help people make that choice. Each event gets a Fit Score based on your interests and preferences like group size, how lively the room is, and whether there’s a set program. If you’re in the mood for something different tonight, you can change what the feed uses to rank events.</p>
-        <p class="summary">I designed and built the prototype and tested it with five people on Maze.</p>
+    <section style="padding-top: var(--s-block);" aria-label="Summary">
         <div class="meta">
-            <div><span class="meta-icon ms" aria-hidden="true">person_edit</span><span><p class="meta-label">role</p><p class="meta-value">Solo designer, from research through prototyping and testing</p></span></div>
-            <div><span class="meta-icon ms" aria-hidden="true">schedule</span><span><p class="meta-label">timeline</p><p class="meta-value">Three months, summer 2026</p></span></div>
-            <div><span class="meta-icon ms" aria-hidden="true">construction</span><span><p class="meta-label">tools</p><p class="meta-value">Figma, FigJam, Maze, Claude Code, HTML, CSS, and JavaScript</p></span></div>
+            <div><p class="meta-label">Role</p><p class="meta-value">Solo designer, from research through prototyping and testing</p></div>
+            <div><p class="meta-label">Timeline</p><p class="meta-value">Three months, summer 2026</p></div>
+            <div><p class="meta-label">Tools</p><p class="meta-value">Figma, Maze, Claude Code</p></div>
+            <div><p class="meta-label">Testing</p><p class="meta-value">Five people, on Maze</p></div>
         </div>
+        <p class="card-label">The Brief</p>
+        <p class="summary">Two events can both be about jazz. One is a small listening session. The other is a packed show. If all you know is the genre, it’s hard to tell which one you’d rather go to. I designed and built BeeBud to help people make that choice. Each event gets a Fit Score based on your interests and preferences like group size, how lively the room is, and whether there’s a set program. If you’re in the mood for something different tonight, you can change what the feed uses to rank events.</p>
 
-        <!-- Problem + Solution, one sentence each -->
-        <div class="card-row ps">
-            <div class="ps-card ps-card--problem">
-                <span class="ps-tag"><span class="ms">error</span>problem</span>
+        <div class="ps">
+            <div>
+                <p class="card-label">Problem</p>
                 <p>Event apps match on interests or popularity, not on whether an event actually fits you. That matters most when you go alone.</p>
-                <div class="ps-chips" aria-hidden="true"><span class="ps-chip"><span class="ms" style="font-size:15px">local_fire_department</span>Trending</span><span class="ps-chip">1.2k interested</span><span class="ps-chip">Music</span></div>
             </div>
-            <div class="ps-card ps-card--solution">
-                <span class="ps-tag"><span class="ms">auto_awesome</span>solution</span>
+            <div>
+                <p class="card-label">Solution</p>
                 <p>Match on how you show up: social energy, group size, the vibe of the room, how you plan and why you go.</p>
-                <div class="ps-foot" aria-hidden="true">
-                    <div class="ps-chips"><span class="ps-chip">&check; small groups</span><span class="ps-chip">&check; calm spaces</span><span class="ps-chip">&check; here to meet people</span></div>
-                    <span class="ps-fit">78<i>% you</i></span>
-                </div>
             </div>
         </div>
     </section>
 </div>
 
-<!-- ═══ 01 RESEARCH ═══ -->
+<!-- ═══ 01 HOW IT WORKS: the whole loop, in the live prototype ═══ -->
+<div class="col">
+    <section id="product" class="chapter part">
+        <p class="eyebrow">How it works</p>
+        <h2>From setting your preferences to a new Beebuddy</h2>
+        <p class="body">Every screen is the live prototype.</p>
+        <div class="visual phones">
+            <figure>
+                <video class="phone lazy-video" data-src="beebud/demo-d1.mp4" poster="beebud/demo-d1-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of onboarding: typing a name, setting group size and vibe of the room, picking two interests, and landing on the Home feed"></video>
+                <figcaption class="caption"><strong>Set up</strong>Tell BeeBud how you show up and what you’re into.</figcaption>
+            </figure>
+            <figure>
+                <video class="phone lazy-video" data-src="beebud/demo-d2.mp4" poster="beebud/demo-d2-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of the Home feed: scrolling to more that fit, opening AuthorTalk: Writing Family Stories, and tapping I’m in, which changes to You’re going"></video>
+                <figcaption class="caption"><strong>Find an event</strong>Pick something from the feed and RSVP.</figcaption>
+            </figure>
+            <figure>
+                <video class="phone lazy-video" data-src="beebud/demo-d3.mp4" poster="beebud/demo-d3-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of Your plans: opening the past event Food As Medicine, rating it so my kind of thing, sending it, then a sheet saying you and Mina read it the same way, and tapping Send request"></video>
+                <figcaption class="caption"><strong>Rate it</strong>Say how it went. If someone else felt the same, BeeBud suggests you connect.</figcaption>
+            </figure>
+            <figure>
+                <video class="phone lazy-video" data-src="beebud/demo-d4.mp4" poster="beebud/demo-d4-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of the Beebuddy page: accepting Devon Kaur’s request, a sheet saying you and Devon are beebuddies, and opening Devon’s profile with their social links"></video>
+                <figcaption class="caption"><strong>Connect</strong>Accept a request and your social links open to each other.</figcaption>
+            </figure>
+        </div>
+        <div class="demo-links">
+            <a class="btn" href="https://beebud.vercel.app" target="_blank" rel="noopener">Try the prototype &nearr;</a>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 02 RESEARCH: the gap, in one contrast ═══ -->
 <div class="col">
     <section id="research" class="chapter part">
-        <p class="eyebrow">01 · Research</p>
+        <p class="eyebrow">Research</p>
         <h2>Event listings tell you what’s happening. What will it feel like to be there?</h2>
-        <p class="body">I compared Meetup, Luma, Partiful, Fever, and DayOfUs. The first four gave me ways to find events by things like topic, city, or what people I knew were attending. DayOfUs came closer to what I was looking for. It used a personality assessment to bring people together at dinners it organized.</p>
-        <p class="body">Meetup and Luma also collected feedback after events. From what I could see, it was unclear whether that feedback changed what someone saw next.</p>
+        <p class="body">I compared Meetup, Luma, Partiful, Fever, and DayOfUs. The first four help you find events by topic, city, or what people you know are going to. DayOfUs came closest to what I was looking for: it used a personality assessment to bring people together at dinners it organized. Meetup and Luma collected feedback after events, but from what I could see, it didn’t change what someone saw next.</p>
         <p class="body">That left me with a design question. Could I rank events from different hosts by what they’re like to attend, then use feedback from people who went to improve those rankings?</p>
-        <div class="visual audit" role="table" aria-label="Competitive audit of five event apps and BeeBud">
-            <div class="audit-row audit-head" role="row" aria-hidden="true"><span>app</span><span>personalizes on</span><span>knows how you want to show up</span><span>feedback changes what you see</span></div>
-            <div class="audit-body">
-                    <div class="audit-row"><span class="audit-app">Meetup<small>groups and meetups</small></span><span><span class="k">personalizes on</span><span class="a-chip">topic tags, RSVP and click history</span></span><span><span class="k">knows how you want to show up</span><span class="yn yn--no">no</span></span><span><span class="k">feedback changes what you see</span><span class="yn yn--no">no proof</span></span></div>
-                    <div class="audit-row"><span class="audit-app">Luma<small>event pages and calendars</small></span><span><span class="k">personalizes on</span><span class="a-chip">category, city, followed calendars</span></span><span><span class="k">knows how you want to show up</span><span class="yn yn--no">no</span></span><span><span class="k">feedback changes what you see</span><span class="yn yn--no">no proof</span></span></div>
-                    <div class="audit-row"><span class="audit-app">Partiful<small>invites and RSVPs</small></span><span><span class="k">personalizes on</span><span class="a-chip">what your mutuals are going to</span></span><span><span class="k">knows how you want to show up</span><span class="yn yn--no">no</span></span><span><span class="k">feedback changes what you see</span><span class="yn yn--no">no</span></span></div>
-                    <div class="audit-row"><span class="audit-app">Fever<small>ticketed city experiences</small></span><span><span class="k">personalizes on</span><span class="a-chip">interest hashtags, bookings, browsing</span></span><span><span class="k">knows how you want to show up</span><span class="yn yn--no">no</span></span><span><span class="k">feedback changes what you see</span><span class="yn yn--no">no proof</span></span></div>
-                    <div class="audit-row"><span class="audit-app">DayOfUs<small>dinners it plans itself</small></span><span><span class="k">personalizes on</span><span class="a-chip">a personality assessment</span></span><span><span class="k">knows how you want to show up</span><span class="yn yn--yes"><span class="ms">check</span>yes</span></span><span><span class="k">feedback changes what you see</span><span class="yn yn--yes"><span class="ms">check</span>yes</span></span></div>
-                    <div class="audit-row audit-row--bb"><span class="audit-app">BeeBud<small>events any host posts</small></span><span><span class="k">personalizes on</span><span class="a-chip">how you show up, plus interests</span></span><span><span class="k">knows how you want to show up</span><span class="yn yn--yes"><span class="ms">check</span>yes</span></span><span><span class="k">feedback changes what you see</span><span class="yn yn--yes"><span class="ms">check</span>yes</span></span></div>
+        <div class="ps ps--quotes">
+            <div>
+                <p class="card-label">Their feeds can tell you</p>
+                <p><q>You like jazz and immersive art.</q></p>
+            </div>
+            <div>
+                <p class="card-label">None of them can tell you</p>
+                <p><q>You tend to have a better time at smaller, conversation-heavy gatherings than large ticketed spectacles.</q></p>
             </div>
         </div>
-        <div class="visual tell">
-            <div class="tell-can"><span class="ps-tag"><span class="ms">sell</span>their feeds can tell you</span><q>you like jazz and immersive art</q></div>
-            <div class="tell-cant"><span class="ps-tag"><span class="ms">auto_awesome</span>none of them can tell you</span><q>you tend to have a better time at smaller, conversation-heavy gatherings than large ticketed spectacles</q></div>
-        </div>
     </section>
 </div>
 
-<!-- ═══ 02 MODEL ═══ -->
+<!-- ═══ 03 DECISIONS ═══ -->
 <div class="col">
-    <section id="model" class="chapter">
-        <p class="eyebrow">02 · Matching model</p>
-        <h2>What goes into a Fit Score?</h2>
-        <p class="body">I started by listing what makes two events on the same topic feel different. How big is the group? How loud is the room? Is there a set program? Are people there to talk or to sit back and watch? I turned those questions into ten preferences.</p>
-        <ul class="visual dims" aria-label="The ten behavioral dimensions, each a scale between two ends">
-                <li class="dim"><b>social energy</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>keep it low key</span><span>down to talk</span></span></li>
-                <li class="dim"><b>social recovery</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>need space between plans</span><span>back to back is fine</span></span></li>
-                <li class="dim"><b>group size</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>small groups</span><span>the more the merrier</span></span></li>
-                <li class="dim"><b>structure</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>structured programs</span><span>go with the flow</span></span></li>
-                <li class="dim"><b>vibe of the room</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>calm spaces</span><span>high energy rooms</span></span></li>
-                <li class="dim"><b>physical energy</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>sit and take it in</span><span>up and moving</span></span></li>
-                <li class="dim"><b>planning</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>planned ahead</span><span>spontaneous</span></span></li>
-                <li class="dim"><b>why I go</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>just for fun</span><span>here to connect</span></span></li>
-                <li class="dim"><b>novelty</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>tried and true</span><span>new activities</span></span></li>
-                <li class="dim"><b>conversation</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>deep conversations</span><span>easy small talk</span></span></li>
+    <section id="decisions" class="chapter part">
+        <p class="eyebrow">Design decisions</p>
+        <h2>Four decisions that shaped the app</h2>
+
+        <div class="visual decision">
+            <h3><span class="d-num">1.</span>What goes into a Fit Score</h3>
+            <div>
+                <p>I listed what makes two events on the same topic feel different. How big is the group? How loud is the room? Is there a set program? Are people there to talk or to sit back and watch? I turned those questions into ten preferences.</p>
+                <p>For events, AI makes a first estimate from the title, description, category, and venue. A new event’s score leans on shared interests, because there’s little evidence yet about what it’s like to attend. As people rate it, those details carry more weight. Repeat hosts start from their past events. First-time hosts still have no history to draw from.</p>
+            </div>
+        </div>
+        <ul class="visual dims" aria-label="The ten preferences, each a scale between two ends">
+            <li class="dim"><b>Social energy</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>keep it low key</span><span>down to talk</span></span></li>
+            <li class="dim"><b>Social recovery</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>need space between plans</span><span>back to back is fine</span></span></li>
+            <li class="dim"><b>Group size</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>small groups</span><span>the more the merrier</span></span></li>
+            <li class="dim"><b>Structure</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>structured programs</span><span>go with the flow</span></span></li>
+            <li class="dim"><b>Vibe of the room</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>calm spaces</span><span>high energy rooms</span></span></li>
+            <li class="dim"><b>Physical energy</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>sit and take it in</span><span>up and moving</span></span></li>
+            <li class="dim"><b>Planning</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>planned ahead</span><span>spontaneous</span></span></li>
+            <li class="dim"><b>Why I go</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>just for fun</span><span>here to connect</span></span></li>
+            <li class="dim"><b>Novelty</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>tried and true</span><span>new activities</span></span></li>
+            <li class="dim"><b>Conversation</b><span class="dim-bar"><i></i><i></i><i></i><i></i><i></i></span><span class="dim-ends"><span>deep conversations</span><span>easy small talk</span></span></li>
         </ul>
-        <p class="body" style="margin-top: var(--s-block);">People can tell BeeBud what they like. For events, I designed the model to use AI to make an initial estimate from the title, description, category, and venue. A new event’s score leans more on shared interests because there’s less evidence about what it’s like to attend. As people rate the event, those details carry more weight.</p>
-        <div class="visual trust" aria-label="How a Fit Score is weighted: a new event leans on interest tags, an event with attendee feedback leans on behavior">
-            <div class="trust-row"><span>New event<small>AI guess only</small></span><span class="trust-bar"><span class="tb-int" style="flex: 3">interest tags</span><span class="tb-beh" style="flex: 1">behavior</span></span></div>
-            <div class="trust-row"><span>After attendees rate it<small>feedback piles up</small></span><span class="trust-bar"><span class="tb-int" style="flex: 1">interests</span><span class="tb-beh" style="flex: 3">behavior</span></span></div>
+        <div class="trust" aria-label="How a Fit Score is weighted: a new event leans on interest tags, an event with attendee feedback leans on behavior">
+            <div class="trust-row"><span>New event<small>AI estimate only</small></span><span class="trust-bar"><span class="tb-int" style="flex: 3">interest tags</span><span class="tb-beh" style="flex: 1">behavior</span></span></div>
+            <div class="trust-row"><span>After attendees rate it<small>feedback adds up</small></span><span class="trust-bar"><span class="tb-int" style="flex: 1">interests</span><span class="tb-beh" style="flex: 3">behavior</span></span></div>
         </div>
-        <p class="body" style="margin-top: var(--s-block);">For repeat hosts, I used their past events as another starting point. First-time hosts still have no history to draw from.</p>
-    </section>
-</div>
 
-<!-- ═══ 03 MATCHING ═══ -->
-<div class="col">
-    <section id="matching" class="chapter">
-        <p class="eyebrow">03 · Home feed</p>
-        <h2>What if I want something different tonight?</h2>
-        <p class="body">Your preferences appear as tags at the top of Home. If you usually like small groups but feel like going to a bigger event tonight, you can turn off the Small groups tag.</p>
-        <p class="body">In my first version, turning off a tag made more events appear, but those events still scored poorly against the preference you’d just removed. They were technically in the feed, just buried near the bottom.</p>
-        <p class="body">I changed the interaction so turning off a tag also recalculates every Fit Score. The feed reorders as soon as you tap.</p>
-        <div class="flow-wrap">
-            <ul class="flow" aria-label="Your profile, which holds how you show up, and the event's profile, which is inferred and refined by feedback, combine into a Fit Score that ranks the feed">
-                <li class="flow-step plus"><span class="fi fi--you ms" aria-hidden="true">person</span><span>Your profile<small>how you show up, tonight's tags</small></span></li>
-                <li class="flow-step"><span class="fi fi--event ms" aria-hidden="true">event</span><span>Event profile<small>inferred, refined by feedback</small></span></li>
-                <li class="flow-step flow-step--fit"><span class="fi fi--fit" aria-hidden="true">78</span><span>Fit Score<small>shown as "% you"</small></span></li>
-                <li class="flow-step"><span class="fi ms" aria-hidden="true">auto_awesome</span><span>Home feed<small>ranked by fit</small></span></li>
-            </ul>
+        <div class="visual decision decision--clip">
+            <div class="decision-side">
+                <h3><span class="d-num">2.</span>Change what the feed ranks by, tonight</h3>
+                <!-- Real prototype, cropped to the tags and the feed under them; recorded by _source/beebud/record.mjs -->
+                <video class="decision-clip lazy-video" data-src="beebud/decision-tags.mp4" poster="beebud/decision-tags-poster.webp" width="780" height="1120" muted loop playsinline preload="none" aria-label="Screen recording of the tags at the top of Home: tapping Deep conversations off recalculates every Fit Score, and Brands and Games and Flow State Lounge move to the top of the feed. Tapping it back on restores the order."></video>
+            </div>
+            <div>
+                <p>Your preferences appear as tags at the top of Home. If you usually like deep conversations but just want easy small talk tonight, you can turn off the Deep conversations tag.</p>
+                <p>In my first version, turning off a tag made more events appear, but they still scored poorly against the preference you’d just removed. They were in the feed, just buried near the bottom. I changed it so turning off a tag recalculates every Fit Score, and the feed reorders as soon as you tap.</p>
+            </div>
         </div>
-        <div class="visual phones">
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/onboarding.mp4" poster="beebud/onboarding-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of onboarding: tapping Get started, typing a name, setting social energy, group size, vibe of the room and planning, picking three interests, and landing on you're set"></video>
-                <figcaption class="caption"><strong>Onboarding</strong>Five scales set your defaults.</figcaption>
-            </figure>
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/home-scroll.mp4" poster="beebud/home-scroll-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of Home: scrolling past the checked tags and the feed ranked by percent you, then tapping Brands and Games to open its event detail"></video>
-                <figcaption class="caption"><strong>Home</strong>Your answers, as tags, then a feed ranked by fit.</figcaption>
-            </figure>
-        </div>
-    </section>
-</div>
 
-<!-- ═══ 04 BUDDIES ═══ -->
-<div class="col">
-    <section id="buddies" class="chapter">
-        <p class="eyebrow">04 · Beebuddies</p>
-        <h2>Enjoying the same event can give people a reason to connect</h2>
-        <p class="body">After an event, BeeBud asks attendees what they thought of it. When two people give similar positive feedback, each gets a suggestion to connect.</p>
-        <p class="body">My first design treated that suggestion like a match. I changed it to a request because liking the same event doesn’t tell me whether either person wants to meet. One person has to tap Send request, and the other can choose whether to accept. Once they’re Beebuddies, they can see each other’s social links.</p>
-        <div class="flow-wrap">
-            <ul class="flow" aria-label="Post-event feedback from two attendees; if it aligns, both get a suggestion; one sends a request; the other accepts and they become Beebuddies">
-                <li class="flow-step"><span class="fi fi--event ms" aria-hidden="true">rate_review</span><span>Post-event feedback<small>two people, same event</small></span></li>
-                <li class="flow-step"><span class="fi fi--event ms" aria-hidden="true">join_inner</span><span>Answers align<small>both rated it positively</small></span></li>
-                <li class="flow-step flow-step--focus"><span class="fi fi--you ms" aria-hidden="true">person_add</span><span>Suggestion<small>a prompt, not a match</small></span></li>
-                <li class="flow-step"><span class="fi ms" aria-hidden="true">send</span><span>Request<small>sent by hand</small></span></li>
-                <li class="flow-step"><span class="fi fi--you ms" aria-hidden="true">group</span><span>Beebuddy<small>both accepted</small></span></li>
-            </ul>
+        <div class="decision decision--clip">
+            <div class="decision-side">
+                <h3><span class="d-num">3.</span>A request instead of a match</h3>
+                <!-- Real prototype: the suggestion after feedback, accepting a request, then the profile's social links -->
+                <video class="decision-clip lazy-video" data-src="beebud/decision-request.mp4" poster="beebud/decision-request-poster.webp" width="780" height="1120" muted loop playsinline preload="none" aria-label="Screen recording in three parts: rating Food As Medicine so my kind of thing brings up a sheet saying you and Mina read it the same way, with Send request; accepting Devon Kaur's request brings up you and Devon are beebuddies; Devon's profile then shows their Instagram and LinkedIn links."></video>
+            </div>
+            <div>
+                <p>After an event, BeeBud asks attendees what they thought of it. When two people give similar positive feedback, each gets a suggestion to connect.</p>
+                <p>My first design treated that suggestion like a match. I changed it to a request, because liking the same event doesn’t tell me whether either person wants to meet. One person has to tap Send request, and the other chooses whether to accept. Once they’re Beebuddies, they can see each other’s social links.</p>
+            </div>
         </div>
-        <div class="visual phones">
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/feedback.mp4" poster="beebud/feedback-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of post-event feedback for Food As Medicine: picking so my kind of thing, answering how big, how active and how people talked, tapping Send it, then a sheet saying you and Mina read it the same way, and tapping Send request"></video>
-                <figcaption class="caption"><strong>Feedback</strong>Rate the event, then meet who agreed.</figcaption>
-            </figure>
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/beebuddy.mp4" poster="beebud/beebuddy-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of the Beebuddy page: accepting Devon Kaur's request, a sheet saying you and Devon are beebuddies, then View profile, which shows Devon's social links and how Devon shows up"></video>
-                <figcaption class="caption"><strong>Beebuddy</strong>Accept, and their links open up.</figcaption>
-            </figure>
-        </div>
-    </section>
-</div>
 
-<!-- ═══ 03 STRUCTURE: zoom out ═══ -->
-<div class="col">
-    <section id="structure" class="chapter">
-        <p class="eyebrow">05 · App structure</p>
-        <h2>Four tabs, with notifications where you need them</h2>
-        <p class="body">Home is for discovering events. Your Events holds plans, invites, past events, and hosting. Beebuddy holds suggestions, requests, and connections. Profile is where you manage your preferences, interests, and social links.</p>
-        <p class="body">I considered a separate notifications tab. Most alerts already had a clear destination, like an invite in Your Events or a request in Beebuddy. I used a bell and badge dots to take people straight there.</p>
+        <div class="decision">
+            <h3><span class="d-num">4.</span>Four tabs, and no notifications tab</h3>
+            <div>
+                <p>Home is for discovering events. Your Events holds plans, invites, past events, and hosting. Beebuddy holds suggestions, requests, and connections. Profile is where you manage your preferences, interests, and social links.</p>
+                <p>I considered a separate notifications tab. Most alerts already had a clear destination, like an invite in Your Events or a request in Beebuddy, so I used a bell and badge dots to take people straight there.</p>
+            </div>
+        </div>
         <div class="visual sm" role="img" aria-label="Sitemap: BeeBud's nav bar with four tabs. Home holds tags for tonight, the feed ranked by fit, and event detail. Your Events holds going and invited, past events with feedback, and hosting. Beebuddy holds requests, suggestions and your Beebuddies. Profile holds how you show up, interests, and social links that only Beebuddies see. A bell in the corner links to Your Events and Beebuddy, which carry badge dots.">
             <div class="sm-top"><span><b>Bell</b> &rarr; links to the dotted tabs, no content of its own</span><span class="sm-bell dot"><span class="ms">notifications</span></span></div>
             <div class="sm-nav" aria-hidden="true">
@@ -593,24 +507,24 @@
     </section>
 </div>
 
-<!-- ═══ 04 TESTING: before / after ═══ -->
+<!-- ═══ 04 TESTING ═══ -->
 <div class="col">
-    <section id="testing" class="chapter">
-        <p class="eyebrow">06 · Testing and iteration</p>
+    <section id="testing" class="chapter part">
+        <p class="eyebrow">Testing</p>
         <h2>People understood the Fit Score once they saw it</h2>
         <p class="body">I tested the coded prototype with five people on Maze. All four who answered the Fit Score question understood that it showed how well an event matched them. Two of those four had missed it at first.</p>
         <div class="visual changes">
-            <div class="changes-head" aria-hidden="true"><span class="ps-tag t-heard"><span class="ms">forum</span>what I heard</span><span class="ps-tag t-changed"><span class="ms">check_circle</span>what I changed</span></div>
-            <div class="change"><span class="num">1</span><div class="heard"><span class="who"><span class="ms" style="font-size:16px">person</span></span><q>oh! i didn't see that! maybe it can be more obvious?</q></div><span class="to ms" aria-hidden="true">arrow_forward</span><div class="changed"><span class="ms" aria-hidden="true">check_circle</span><p><strong>Make the score easier to spot.</strong> I made it bigger on the event card and labeled it % you.</p></div></div>
-            <div class="change"><span class="num">2</span><div class="heard"><span class="who"><span class="ms" style="font-size:16px">person</span></span><q>removing a bit of the sliders… it did feel a little tedious at times</q></div><span class="to ms" aria-hidden="true">arrow_forward</span><div class="changed"><span class="ms" aria-hidden="true">check_circle</span><p><strong>Ask fewer questions up front.</strong> I cut onboarding from ten sliders to five and moved the rest into Profile.</p></div></div>
-            <div class="change"><span class="num">3</span><div class="heard"><span class="who"><span class="ms" style="font-size:16px">person</span></span><q>i was looking for a genre for loud or party at the top of the screen but didn't seem to find it</q></div><span class="to ms" aria-hidden="true">arrow_forward</span><div class="changed"><span class="ms" aria-hidden="true">check_circle</span><p><strong>Use words people would look for.</strong> One tester wanted to find a louder event but couldn’t find the right tag. I renamed labels like Stimulation level to Vibe of the room.</p></div></div>
-            <div class="change"><span class="num">4</span><div class="heard"><span class="who"><span class="ms" style="font-size:16px">person</span></span><q>clicking to the beebuddies part was kind of confusing</q></div><span class="to ms" aria-hidden="true">arrow_forward</span><div class="changed"><span class="ms" aria-hidden="true">check_circle</span><p><strong>Give suggestions their own space.</strong> I separated Beebuddy suggestions from incoming requests so it was clear when someone had actually reached out.</p></div></div>
-            <div class="change"><span class="num">5</span><div class="heard heard--me"><span class="who"><span class="ms" style="font-size:16px">edit</span></span><q>My own call: the dark palette felt too poppy and contrasty.</q></div><span class="to ms" aria-hidden="true">arrow_forward</span><div class="changed"><span class="ms" aria-hidden="true">check_circle</span><p>I also switched from a dark palette to a light one. The bright colors in the earlier version competed with each other, especially on the feed.</p></div></div>
+            <div class="changes-head" aria-hidden="true"><p class="card-label">What I heard</p><p class="card-label">What I changed</p></div>
+            <div class="change"><span class="num">1</span><q>oh! i didn’t see that! maybe it can be more obvious?</q><p><strong>Made the score easier to spot.</strong> It’s bigger on the event card and labeled % you.</p></div>
+            <div class="change"><span class="num">2</span><q>removing a bit of the sliders… it did feel a little tedious at times</q><p><strong>Asked fewer questions up front.</strong> Onboarding went from ten sliders to five, and the rest moved into Profile.</p></div>
+            <div class="change"><span class="num">3</span><q>i was looking for a genre for loud or party at the top of the screen but didn’t seem to find it</q><p><strong>Used words people would look for.</strong> I renamed labels like Stimulation level to Vibe of the room.</p></div>
+            <div class="change"><span class="num">4</span><q>clicking to the beebuddies part was kind of confusing</q><p><strong>Gave suggestions their own space.</strong> Suggestions now sit apart from incoming requests, so it’s clear when someone has actually reached out.</p></div>
+            <div class="change"><span class="num">5</span><span class="mine">My own call: the dark palette felt too poppy and contrasty.</span><p><strong>Switched to a light palette.</strong> The bright colors in the earlier version competed with each other, especially on the feed.</p></div>
         </div>
-        <div class="visual phones phones--4">
+        <div class="visual phones">
             <figure>
                 <img class="phone shot--before" src="beebud/old-onb-dims.webp" width="600" height="1330" alt="Earlier dark onboarding: How you show up, with dot scales labeled Social energy, Group size preference, Stimulation level, Planning horizon and Purpose orientation" loading="lazy">
-                <figcaption class="caption caption--before"><strong>Before</strong>Technical labels like "Stimulation level."</figcaption>
+                <figcaption class="caption caption--before"><strong>Before</strong>Technical labels like “Stimulation level.”</figcaption>
             </figure>
             <figure>
                 <img class="phone" src="beebud/new-onb-dims.webp" width="600" height="1298" alt="New light onboarding with chunky five-step scales labeled social energy, group size, vibe of the room and planning, each showing the chosen answer in words" loading="lazy">
@@ -622,67 +536,38 @@
             </figure>
             <figure>
                 <img class="phone" src="beebud/new-home.webp" width="600" height="1298" alt="New light Home: pink checked tags and a cobalt event card with a white 78 percent you tile" loading="lazy">
-                <figcaption class="caption"><strong>After</strong>Light, one colour per meaning.</figcaption>
+                <figcaption class="caption"><strong>After</strong>Light, one color per meaning.</figcaption>
             </figure>
         </div>
     </section>
 </div>
 
-<!-- ═══ 07 DEMO ═══ -->
-<div class="col">
-    <section id="demo" class="chapter">
-        <p class="eyebrow">07 · Demo</p>
-        <h2>The whole loop, in the prototype</h2>
-        <p class="body">From setting your preferences to a new Beebuddy, in four steps. Every screen is the live prototype at <a href="https://beebud.vercel.app" target="_blank" rel="noopener">beebud.vercel.app</a>.</p>
-        <div class="visual phones phones--4 phones--demo">
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/demo-d1.mp4" poster="beebud/demo-d1-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of onboarding: typing a name, setting group size and vibe of the room, picking two interests, and landing on the Home feed"></video>
-                <figcaption class="caption"><strong>1 · Set up</strong>Tell BeeBud how you show up and what you’re into.</figcaption>
-            </figure>
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/demo-d2.mp4" poster="beebud/demo-d2-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of the Home feed: scrolling to more that fit, opening AuthorTalk: Writing Family Stories, and tapping I’m in, which changes to You’re going"></video>
-                <figcaption class="caption"><strong>2 · Find an event</strong>Pick something from the feed and RSVP.</figcaption>
-            </figure>
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/demo-d3.mp4" poster="beebud/demo-d3-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of Your plans: opening the past event Food As Medicine, rating it so my kind of thing, sending it, then a sheet saying you and Mina read it the same way, and tapping Send request"></video>
-                <figcaption class="caption"><strong>3 · Rate it</strong>Say how it went. If someone else felt the same, BeeBud suggests you connect.</figcaption>
-            </figure>
-            <figure>
-                <video class="phone lazy-video" data-src="beebud/demo-d4.mp4" poster="beebud/demo-d4-poster.webp" width="600" height="1298" muted loop playsinline preload="none" aria-label="Screen recording of the Beebuddy page: accepting Devon Kaur’s request, a sheet saying you and Devon are beebuddies, and opening Devon’s profile with their social links"></video>
-                <figcaption class="caption"><strong>4 · Connect</strong>Accept a request and your social links open to each other.</figcaption>
-            </figure>
-        </div>
-    </section>
-</div>
-
-<!-- ═══ OUTCOME + END ═══ -->
+<!-- ═══ 05 LEARNINGS: what Summer picked as true for her, then what she'd do with more time ═══ -->
 <div class="col">
     <section id="learned" class="chapter part">
-        <p class="eyebrow">08 · Reflection</p>
-        <h2>People need to know who can see their profile</h2>
-        <p class="body">Only one of four testers understood that other attendees at the same event could see their profile. I’d make that visible in the app and test whether people understand the difference between what another attendee can see and what becomes visible when they accept a Beebuddy request.</p>
-        <p class="body">I had planned to recruit 25 to 30 people and ended up with five. Their sessions helped me find specific things to fix. In the next round, I’d recruit closer to that original target and check whether more people notice the Fit Score and understand who can see their profile.</p>
-        <div class="visual card-row">
-            <div class="ps-card ps-card--learned">
-                <span class="ps-tag"><span class="ms">lightbulb</span>what I learned</span>
-                <p>Only one of four testers understood that other attendees at the same event could see their profile. I’d make that visible in the app.</p>
-                <div class="ps-stat" aria-hidden="true">
-                    <span class="avs"><span class="av"><span class="ms">visibility</span></span><span class="av av--miss"><span class="ms">visibility_off</span></span><span class="av av--miss"><span class="ms">visibility_off</span></span><span class="av av--miss"><span class="ms">visibility_off</span></span></span>
-                    <span>1 of 4 knew who could see their profile</span>
+        <p class="eyebrow">Learnings</p>
+        <div class="learn-split">
+            <h2>What I learned</h2>
+            <div>
+                <div class="learn-list">
+                    <div class="learn">
+                        <h3>Liking the same event doesn’t mean wanting to meet.</h3>
+                        <p>My first Beebuddy design matched two people because they rated an event the same way. That assumed both of them wanted to connect. Changing it to a request let each person decide: one reaches out, and the other chooses whether to accept.</p>
+                    </div>
+                    <div class="learn">
+                        <h3>Name things with the words people already use.</h3>
+                        <p>I labeled the preferences the way I thought about the system, with names like Stimulation level. One tester looked for something loud or a party and couldn’t find it. Renaming it Vibe of the room made the same setting easy to find.</p>
+                    </div>
                 </div>
-            </div>
-            <div class="ps-card ps-card--next">
-                <span class="ps-tag"><span class="ms">arrow_forward</span>next time</span>
-                <p>I had planned to recruit 25 to 30 people and ended up with five. In the next round, I’d recruit closer to that original target.</p>
-                <div class="ps-bar" aria-hidden="true">
-                    <div class="ps-bar-track"><i></i><b></b></div>
-                    <div class="ps-bar-legend"><span>5 tested</span><span>planned 25 to 30</span></div>
+                <div class="after-list">
+                    <div><p class="meta-label">With more time</p><p>Only one of four testers understood that other attendees at the same event could see their profile. I’d make that visible in the app, and test whether people understand the difference between what another attendee can see and what opens up when they accept a Beebuddy request.</p></div>
+                    <div><p class="meta-label">Next round</p><p>I planned to recruit 25 to 30 people and ended up with five. Their sessions showed me specific things to fix. In the next round, I’d recruit closer to that target and check whether more people notice the Fit Score.</p></div>
                 </div>
             </div>
         </div>
-        <a class="next-project" href="/controlmylaptop.html">
-            <span class="eyebrow" style="display:block;">Next project</span>
-            <span>Control My Laptop &rarr;</span>
+        <a class="next-project" href="/talkspace.html">
+            <span class="eyebrow">Next project</span>
+            <span>Talkspace &rarr;</span>
         </a>
     </section>
 </div>
@@ -705,7 +590,7 @@
         window.addEventListener('resize', update);
         update();
     })();
-    // Chapter recordings: load and play only while on screen
+    // Recordings: load and play only while on screen
     (function () {
         var vids = [].slice.call(document.querySelectorAll('.lazy-video'));
         var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
