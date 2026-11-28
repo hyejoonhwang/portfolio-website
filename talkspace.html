@@ -184,7 +184,7 @@
         /* A piece of the phone screen: rounded, outlined, fading at its foot where the crop cuts through the page */
         .block-loop { width: 100%; height: auto; aspect-ratio: 560 / 776; display: block; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); -webkit-mask-image: linear-gradient(to bottom, #000 92%, transparent); mask-image: linear-gradient(to bottom, #000 92%, transparent); }
         /* 05 is two parts: numbered titles, same teal circles as the 07 lists */
-        .part-title { display: flex; align-items: center; gap: 10px; margin: var(--s-chapter) 0 var(--s-body); font-family: 'Manrope', sans-serif; font-size: var(--t-body); font-weight: 700; color: var(--text); }
+        .part-title { display: flex; align-items: flex-start; gap: 10px; line-height: 22px; margin: var(--s-chapter) 0 var(--s-body); font-family: 'Manrope', sans-serif; font-size: var(--t-body); font-weight: 700; color: var(--text); }
         .part-title--first { margin-top: var(--s-block); }
         .part-num { flex: none; }
         /* 05 · 2: the member's concern, drawn in Talkspace's illustration style, carried onto John's card */
@@ -228,6 +228,9 @@
         .phones .phone-arrow { flex: 0 0 32px; align-self: flex-start; margin: calc(240px * 1664 / 790 / 2) -16px 0; }
         .phone figcaption { margin-top: var(--s-label); font-family: 'Inter', sans-serif; font-size: var(--t-small); line-height: 1.45; color: var(--text-secondary); }
         .phone figcaption strong { display: block; font-family: 'Manrope', sans-serif; font-size: var(--t-label); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+        /* After → New page: an arrow from the link itself to the page it opens */
+        .phone--linked { position: relative; }
+        .link-arrow { position: absolute; left: 148px; top: 74px; width: 132px; height: 88px; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
         .phone--before img { opacity: 0.55; }
         .phone--before figcaption strong { color: var(--text-muted); }
 
@@ -306,6 +309,7 @@
             /* Phone screens stay side by side two per row, stack when there are three */
             .phones { flex-wrap: wrap; gap: 24px 16px; }
             .phones .phone-arrow { display: none; }
+            .link-arrow { display: none; }
             .phone { width: calc(50% - 8px); max-width: 240px; }
             /* Each level becomes a row: card and page side by side */
             .level-label { text-align: left; }
@@ -335,7 +339,7 @@
             background: var(--accent-soft); color: var(--accent);
             font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em;
         }
-        .flow-label, .level-label, .phone figcaption strong { font-size: 14px; font-weight: 500; letter-spacing: 0; }
+        .flow-label, .level-label, .phone figcaption strong { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 
         /* Meta row above The Brief */
         .meta { margin: 0 0 var(--s-block); padding: 0 0 var(--s-body); border-top: 0; border-bottom: 1px solid var(--line); }
@@ -381,6 +385,9 @@
         .end-list > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: var(--s-body) 0; border-bottom: 1px solid var(--line); }
         .end-list .meta-label { margin: 2px 0 0; }
         .end-list p:not(.meta-label) { font-size: 16px; line-height: 1.6; color: var(--text); }
+        /* Two lessons in one row: a serif lead line, then the reasoning */
+        .main-content .end-list h3 { font-family: var(--display); font-weight: 300; font-size: 22px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); margin-bottom: 6px; }
+        .end-list .lesson + .lesson { margin-top: 24px; }
         .next-project span:last-child { font-weight: 300; letter-spacing: -0.05em; }
 
         @media (max-width: 760px) {
@@ -543,7 +550,9 @@
                 <figcaption><strong>Before</strong>Members couldn’t read any reviews.</figcaption>
             </figure>
             <span class="flow-arrow phone-arrow" aria-hidden="true"></span>
-            <figure class="phone">
+            <figure class="phone phone--linked">
+                <!-- From the end of Maya's Client Testimonials link to the page it opens (link sits at 474 × 515 in the 790px-wide screenshot) -->
+                <svg class="link-arrow" viewBox="0 0 132 88" aria-hidden="true"><path d="M2 83 C 62 83, 64 6, 126 6"/><path d="M120 1.5 L126.5 6 L120 10.5"/></svg>
                 <img src="talkspace/shipped-list-after-nocount.png" alt="Choose your provider screen after: a Client Testimonials link under each provider's name" loading="lazy">
                 <figcaption><strong>After</strong>Providers with reviews get a Client Testimonials link.</figcaption>
             </figure>
@@ -562,7 +571,7 @@
         <h2>What should the card show if a provider has no reviews?</h2>
         <p class="body">The link worked with the reviews Talkspace had, but it left providers with no reviews with nothing to show. After the handoff, I went back to the card: if reviews could eventually live there, what would a member see for a provider with one review, or none?</p>
         <!-- 1: what fills the green block depends on how many relevant reviews there are -->
-        <h3 class="part-title part-title--first"><span class="part-num">1</span>How many reviews a provider has</h3>
+        <h3 class="part-title part-title--first"><span class="part-num">1</span>What the green block says depends on how many reviews a provider has</h3>
         <p class="body">I put a green block in the same spot on every card.</p>
         <div class="visual rule rule--blocks" aria-hidden="true">
             <p class="rule-q">How many of the provider’s reviews relate to what the member came in for?</p>
@@ -579,7 +588,7 @@
             <figure class="block-col">
                 <figcaption class="level-label">A few reviews</figcaption>
                 <video class="block-loop" src="talkspace/block-thin.mp4" poster="talkspace/block-thin-poster.png" muted playsinline preload="none" aria-label="Priya's card. A tap on Read what clients say opens her page: her own words at the top, then her two reviews. Then back to her card."></video>
-                <p class="level-caption">A summary would only rephrase them, so Priya explains how she works. Her two reviews follow on her page.</p>
+                <p class="level-caption">With one or two reviews, a summary would only rephrase them, so Priya explains how she works. Her reviews follow on her page.</p>
             </figure>
             <figure class="block-col">
                 <figcaption class="level-label">No reviews yet</figcaption>
@@ -588,7 +597,7 @@
             </figure>
         </div>
         <!-- 2: the member's intake concern decides which reviews the block draws on -->
-        <h3 class="part-title"><span class="part-num">2</span>What the member came in for</h3>
+        <h3 class="part-title"><span class="part-num">2</span>The green block matches the member’s intake concern</h3>
         <p class="body">I used the member’s intake concern to choose which reviews to summarize.</p>
         <div class="visual intake ts-shape">
             <figure class="intake-member">
@@ -698,7 +707,18 @@
         <h2>The reviews link is still in development, and I’ve tested the new card with one group so far.</h2>
         <p class="body">We don’t have results from live use yet. Talkspace plans to track how many members make it to a first session and how many complete three sessions in 30 days.</p>
         <div class="end-list">
-            <div><p class="meta-label">What I learned</p><p>I came in wanting reviews right on the card. Once I saw how few providers had enough reviews, it made sense to start with a link. The redesign gave me a way to keep working on the card without holding up the first version.</p></div>
+            <div><p class="meta-label">What I learned</p>
+                <div>
+                    <div class="lesson">
+                        <h3>Design has to fit the data you actually have.</h3>
+                        <p>I came in wanting reviews on every card. Once our PM found that only 8% of providers had enough of them, I worked with what we had: a link for the first version, and a card that could hold reviews later without waiting on more data.</p>
+                    </div>
+                    <div class="lesson">
+                        <h3>One component can change what it says and still look the same.</h3>
+                        <p>The green block had to work for a provider with 15 reviews, two, or none. I kept it in the same spot and the same green on every card, and changed only what goes inside it, so members could compare providers even when the content was different.</p>
+                    </div>
+                </div>
+            </div>
             <div><p class="meta-label">With more time</p><p>I’d test the redesigned card against the current one with Talkspace members. Would more people book with a newer provider? Would they make it to that first session?</p></div>
         </div>
         <a class="next-project" href="/er-wiki.html">
