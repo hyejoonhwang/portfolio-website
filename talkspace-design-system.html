@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talkspace design system — Summer</title>
+    <meta name="description" content="Making Talkspace's design system readable by AI, so prompts produce on-brand screens.">
+    <meta property="og:title" content="Talkspace design system">
+    <!-- Companion to talkspace.html, linked from its Design system section. Same visual system as weave.html,
+         er-wiki.html and talkspace.html. Facts come from Summer's capstone notes, audit deck and capstone slides
+         (talkspace-internship folder). Talkspace's internal code names, file paths and exact audit counts are
+         generalized on purpose; every diagram is drawn here, nothing is a screenshot of internal tools. -->
+    <link rel="stylesheet" href="shared.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #005C65;          /* Talkspace primary teal */
+            --accent-soft: #E1F0EE;
+            --select-bg: var(--accent-soft);
+            --text: #2A292D;
+            --text-secondary: #5C5C68;
+            --text-muted: #8F929D;
+            --line: #EBEBEB;
+            --surface: #FFFFFF;
+            --ts-blue: #B9DDFF; --ts-lime: #EAF475; --ts-mint: #9DEAB2; --ts-coral: #FFB8B2;
+            --ts-ink: #2B2A2E;          /* the dark "designer prompt" block in Summer's capstone slide */
+            --display: 'Crimson Pro', Georgia, serif;
+
+            /* One spacing scale, by role (guide §8) */
+            --s-label: 12px;
+            --s-body: 16px;
+            --s-block: 48px;
+            --s-chapter: 96px;
+            --s-part: 160px;
+
+            /* Type scale shared with the other case studies */
+            --t-body: 16px; --t-sub: 24px; --t-title: 36px; --t-hero: 48px;
+        }
+        @media (max-width: 760px) {
+            :root { --s-block: 32px; --s-chapter: 64px; --s-part: 96px; --t-title: 28px; --t-hero: 36px; --t-sub: 20px; }
+        }
+
+        .main-content, .sidebar { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        h1, h2, h3 { text-wrap: balance; }
+        p { text-wrap: pretty; }
+        figure { margin: 0; }
+
+        /* ═══ SIDE NAV ═══ */
+        .sidebar { position: fixed; top: 0; left: 0; width: 180px; height: 100vh; padding: 120px 16px 40px 28px; z-index: 90; }
+        .sidebar-title { font-size: 15px; font-weight: 500; color: var(--text-faint); margin-bottom: var(--s-label); }
+        .sidebar-link { display: block; padding: 6px 0; font-size: 14px; color: var(--text-faint); text-decoration: none; }
+        .sidebar-link:hover { color: var(--text); }
+        .sidebar-link.active { color: var(--accent); font-weight: 600; }
+        .sidebar-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ═══ LAYOUT ═══ */
+        .main-content { margin-left: 180px; }
+        .col { max-width: 1000px; margin: 0 auto; padding: 0 40px; }
+        .chapter { padding-top: var(--s-chapter); scroll-margin-top: 80px; }
+        .part { padding-top: var(--s-part); }
+
+        /* ═══ TYPE: light Crimson Pro headings, 16px Plus Jakarta Sans body ═══ */
+        h2, h3, .hero h1, .meta-label, .next-project span:last-child { font-family: var(--display); font-weight: 300; color: var(--text); }
+        .hero h1 { font-weight: 400; font-size: var(--t-hero); line-height: 1.09; letter-spacing: -0.05em; margin-bottom: var(--s-label); }
+        h2 { font-size: var(--t-title); line-height: 1.09; letter-spacing: -0.05em; margin-bottom: 20px; max-width: 760px; }
+        h3 { font-size: var(--t-sub); line-height: 1.12; letter-spacing: -0.04em; }
+        .body, .hero-sub, .finding p, .lesson p, .after-list p { font-size: var(--t-body); line-height: 1.6; letter-spacing: -0.02em; color: var(--text-secondary); max-width: 680px; }
+        .body + .body { margin-top: var(--s-body); }
+        .body strong { color: var(--text); font-weight: 600; }
+        .body a, .after-list a { color: var(--text); text-decoration-color: var(--accent); text-underline-offset: 3px; }
+        .summary { font-size: 20px; line-height: 1.55; letter-spacing: -0.015em; color: var(--text); max-width: 760px; }
+
+        /* ═══ LABELS: one highlight for every label ═══ */
+        .eyebrow, .card-label, .next-project .eyebrow {
+            display: table; padding: 3px 8px; margin-bottom: 14px;
+            background: var(--accent-soft); color: var(--accent);
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em;
+        }
+
+        /* ═══ HERO: the workflow, drawn ═══
+           A designer's prompt goes to Claude Code, which reads three context files, and the screen renders in
+           Storybook. One slow pass of color runs across the steps; nothing moves (color only, per the site's motion rule). */
+        /* Hero: the workflow, played step by step. Only color and opacity change, so layout stays still.
+           The script adds .on-1 … .on-7 in turn; without it (or with reduced motion) all are on. */
+        .hero-flow { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.15fr) 44px minmax(0, 1fr); align-items: stretch; margin-top: 24px; padding: 48px 40px; background: var(--accent-soft); }
+        .hf-step { display: flex; flex-direction: column; padding: 20px; background: var(--surface); font-size: 14px; line-height: 1.4; color: var(--text-secondary); }
+        .hf-step b { display: block; margin-bottom: 14px; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.1; letter-spacing: -0.04em; color: var(--text); }
+        .hf-step small { display: block; margin-top: auto; padding-top: 14px; font-size: 13px; color: var(--text-muted); }
+        .hf-arrow { align-self: center; height: 1px; margin: 0 6px; background: var(--text-muted); position: relative; transition: background-color .4s; }
+        .hf-arrow::after { content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; color: var(--text-muted); transform: rotate(45deg); transition: color .4s; }
+        .on-2 .a1, .on-6 .a2 { background: var(--accent); }
+        .on-2 .a1::after, .on-6 .a2::after { color: var(--accent); }
+
+        /* 1 · the prompt, typed in a field */
+        .hf-input { padding: 10px 12px; border: 1px solid var(--line); font-size: 14px; line-height: 1.45; color: var(--text); transition: border-color .4s; }
+        .on-1 .hf-input { border-color: var(--accent); }
+        .hf-caret { display: inline-block; width: 1px; height: 1.05em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: hf-blink 1s steps(1) infinite; }
+        @keyframes hf-blink { 50% { opacity: 0; } }
+
+        /* 2 · the three files Claude Code reads before it builds */
+        .hf-label { margin-bottom: 8px; font-size: 13px; color: var(--text-muted); }
+        .hf-reads { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+        .hf-reads li { display: grid; grid-template-columns: minmax(0, 1fr) 14px; align-items: center; gap: 2px 8px; padding: 8px 10px; background: var(--line); transition: background-color .4s; }
+        .hf-reads code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; font-weight: 600; color: var(--text); }
+        .hf-reads span { grid-column: 1; font-size: 12px; line-height: 1.3; color: var(--text-secondary); }
+        .hf-reads i { grid-column: 2; grid-row: 1 / 3; font-style: normal; font-size: 13px; color: var(--text); opacity: 0; transition: opacity .3s; }
+        .on-3 .r1 { background: var(--ts-lime); }
+        .on-4 .r2 { background: var(--ts-blue); }
+        .on-5 .r3 { background: var(--ts-mint); }
+        .on-3 .r1 i, .on-4 .r2 i, .on-5 .r3 i { opacity: 1; }
+        .hf-ai small { transition: color .4s; }
+        .on-6 .hf-ai small { color: var(--text); }
+
+        /* 3 · the screen it built: a provider card, gray until it fills with real tokens */
+        .hf-card { display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: 14px 14px auto auto; gap: 4px 10px; padding: 12px; border: 1px solid var(--line); }
+        .hf-card > span { background: var(--line); transition: background-color .5s; }
+        .hf-card .av { grid-row: 1 / 3; width: 32px; height: 32px; border-radius: 50%; }
+        .hf-card .ln { align-self: center; height: 8px; }
+        .hf-card .ln2 { width: 60%; }
+        .hf-card .sum, .hf-card .cta { grid-column: 1 / -1; }
+        .hf-card .sum { height: 34px; margin-top: 6px; }
+        .hf-card .cta { height: 26px; margin-top: 4px; }
+        .on-7 .hf-card .av { background: var(--ts-blue); }
+        .on-7 .hf-card .ln { background: var(--text); }
+        .on-7 .hf-card .ln2 { background: var(--text-muted); }
+        .on-7 .hf-card .sum { background: var(--accent-soft); }
+        .on-7 .hf-card .cta { background: var(--accent); }
+        .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-top: 32px; }
+        .back-link { flex-shrink: 0; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; }
+        .back-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        /* ═══ META + BRIEF ═══ */
+        .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: var(--s-block); padding-bottom: var(--s-body); border-bottom: 1px solid var(--line); }
+        .meta-label { font-size: 20px; letter-spacing: -0.05em; margin-bottom: 4px; }
+        .meta-value { font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+        .ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: var(--s-chapter); padding-top: 24px; border-top: 1px solid var(--line); }
+        .ps p:not(.card-label) { font-family: var(--display); font-weight: 300; font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); }
+
+        /* ═══ VISUALS ═══ */
+        .visual { margin-top: var(--s-block); }
+        .visual + .body { margin-top: var(--s-block); }
+
+        /* 01 · Three token layers: a raw value, the meaning it carries, the place it is used */
+        .layers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+        .layer { position: relative; padding: 20px 24px 22px; border-top: 1px solid var(--text); }
+        .layer + .layer { border-left: 1px solid var(--line); }
+        .layer .tier { font-size: 14px; font-weight: 500; color: var(--text-muted); margin-bottom: 10px; }
+        .layer code { display: inline-block; padding: 4px 8px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--text); background: var(--accent-soft); }
+        .layer .swatch { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; background: var(--accent); }
+        .layer p { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+
+        /* 02 · Audit: four findings, each as what I found, what AI does with it, and the fix */
+        .findings { border-bottom: 1px solid var(--line); }
+        .finding { display: grid; grid-template-columns: 40px minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 32px; padding: 28px 0; border-top: 1px solid var(--line); }
+        .finding:first-child { border-top-color: var(--text); }
+        .finding .n { font-family: var(--display); font-size: var(--t-sub); line-height: 1.1; color: var(--accent); }
+        .finding h3 { margin: 0 0 8px; }
+        .finding .fix { padding-top: 2px; }
+        .finding .fix .card-label { margin-bottom: 8px; }
+        /* the adoption gap, as two bars */
+        .bars { display: grid; gap: 10px; margin-top: 16px; max-width: 420px; }
+        .bar { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+        .bar i { display: block; height: 10px; background: linear-gradient(to right, var(--accent) var(--v), var(--line) var(--v)); }
+        .bar small { grid-column: 2; margin-top: -4px; font-size: 12px; color: var(--text-muted); }
+
+        /* 03 · The workflow: three context files, and how I graded each output */
+        .files { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .file { padding: 20px 20px 22px; background: var(--ts-lime); }
+        .file:nth-child(2) { background: var(--ts-blue); }
+        .file:nth-child(3) { background: var(--ts-mint); }
+        .file code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; font-weight: 600; color: var(--text); }
+        .file p { margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--text); }
+        .grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--text); }
+        .grade div { padding: 16px 20px 18px 0; }
+        .grade div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+        .grade b { display: block; font-family: var(--display); font-weight: 300; font-size: 22px; line-height: 1.15; letter-spacing: -0.035em; color: var(--text); margin-bottom: 6px; }
+        .grade span { font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+
+        /* 04 · The change of plan: two kinds of prototype, side by side */
+        .lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .lane { padding: 24px; background: var(--surface); border: 1px solid var(--line); }
+        .lane--hi { border-color: var(--accent); }
+        .lane h3 { font-size: 22px; margin-bottom: 14px; }
+        .lane .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+        .lane .chips span { padding: 6px 10px; font-size: 13px; font-weight: 600; line-height: 1.3; background: var(--accent-soft); color: var(--accent); }
+        .lane .chips i { font-style: normal; font-size: 14px; color: var(--text-muted); }
+        .lane > p:not(.chips) { font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
+        .steps { counter-reset: step; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+        .steps li { counter-increment: step; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; color: var(--text); }
+        .steps li::before { content: counter(step) '.'; font-family: var(--display); font-size: 20px; line-height: 1.2; color: var(--accent); }
+        .steps li span { color: var(--text-secondary); }
+
+        /* 05 · Handoff: what I documented, what's left */
+        .handoff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+        .handoff ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+        .handoff li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; color: var(--text); }
+        .handoff li small { display: block; font-size: 14px; color: var(--text-secondary); }
+
+        /* ═══ LEARNINGS ═══ */
+        .learn-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; align-items: start; }
+        .learn-list { display: grid; gap: 40px; }
+        .lesson { padding-top: 24px; border-top: 1px solid var(--line); }
+        .lesson:first-child { border-top-color: var(--text); }
+        .lesson h3 { margin-bottom: 8px; }
+        .after-list { margin-top: var(--s-block); border-top: 1px solid var(--line); }
+        .after-list > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; padding: var(--s-body) 0; border-bottom: 1px solid var(--line); }
+        .after-list .meta-label { margin: 3px 0 0; }
+        .after-list p { color: var(--text); max-width: none; }
+
+        /* Next project */
+        .next-project { display: block; margin-top: var(--s-chapter); padding: 32px 0 80px; border-top: 1px solid var(--line); text-decoration: none; }
+        .next-project span:last-child { font-size: var(--t-title); letter-spacing: -0.05em; }
+        .next-project:hover span:last-child { color: var(--accent); }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 1024px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+        @media (max-width: 860px) {
+            .hero-flow { grid-template-columns: 1fr; gap: 0; padding: 24px 20px; }
+            .hf-arrow { width: 1px; height: 28px; margin: 0 auto; }
+            .hf-arrow::after { right: -3px; top: auto; bottom: 0; transform: rotate(135deg); }
+        }
+        @media (max-width: 760px) {
+            .col { padding: 0 16px; }
+            .hero { flex-direction: column; align-items: flex-start; }
+            .summary { font-size: var(--t-body); }
+            .meta { grid-template-columns: 1fr 1fr; }
+            .ps, .lanes, .handoff { grid-template-columns: 1fr; gap: 24px; }
+            .layers { grid-template-columns: 1fr; }
+            .layer + .layer { border-left: 0; border-top: 1px solid var(--line); }
+            .finding { grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+            .finding .fix { grid-column: 2; }
+            .files { grid-template-columns: 1fr; gap: 8px; }
+            .grade { grid-template-columns: 1fr 1fr; }
+            .grade div:nth-child(3) { padding-left: 0; border-left: 0; }
+            .grade div:nth-child(n+3) { border-top: 1px solid var(--line); }
+            .learn-split { grid-template-columns: 1fr; gap: 0; }
+            .after-list > div { grid-template-columns: 1fr; gap: 4px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .hf-caret { animation: none; }
+        }
+    </style>
+</head>
+<body class="case">
+
+<nav>
+    <a href="/" class="logo"><img src="images/summer-logo.svg" alt="Summer" class="logo-img"></a>
+    <div class="nav-links">
+        <a href="/"><span class="cutout">work</span></a>
+        <a href="/play.html"><span class="cutout">play</span></a>
+        <a href="/about.html"><span class="cutout">about</span></a>
+    </div>
+    <button class="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<div class="mobile-nav">
+    <a href="/"><span class="cutout">work</span></a>
+    <a href="/play.html"><span class="cutout">play</span></a>
+    <a href="/about.html"><span class="cutout">about</span></a>
+</div>
+
+<aside class="sidebar" aria-label="On this page">
+    <p class="sidebar-title">On this page</p>
+    <a href="#overview" class="sidebar-link active">Overview</a>
+    <a href="#ai-ready" class="sidebar-link">AI-ready</a>
+    <a href="#audit" class="sidebar-link">Audit</a>
+    <a href="#workflow" class="sidebar-link">Workflow</a>
+    <a href="#shift" class="sidebar-link">Change of plan</a>
+    <a href="#handoff" class="sidebar-link">Handoff</a>
+    <a href="#learned" class="sidebar-link">Learnings</a>
+</aside>
+
+<main class="main-content">
+
+<!-- ═══ FIRST SCREEN: the workflow + name + one line ═══ -->
+<div class="col" id="overview">
+    <div class="hero-flow on-1 on-2 on-3 on-4 on-5 on-6 on-7" role="img" aria-label="Diagram of the workflow: a designer types a prompt, Claude Code reads three files first (the rules, the session context and the design system), then builds the screen, which renders in Storybook as an on-brand provider card.">
+        <div class="hf-step hf-prompt">
+            <b>Designer prompt</b>
+            <div class="hf-input">Add a review summary to the provider card<span class="hf-caret"></span></div>
+            <small>Plain words, no component names.</small>
+        </div>
+        <span class="hf-arrow a1" aria-hidden="true"></span>
+        <div class="hf-step hf-ai">
+            <b>Claude Code</b>
+            <p class="hf-label">Reads first</p>
+            <ul class="hf-reads">
+                <li class="r1"><code>CLAUDE.md</code><span>The rules</span><i>&#10003;</i></li>
+                <li class="r2"><code>Session context</code><span>The task at hand</span><i>&#10003;</i></li>
+                <li class="r3"><code>Design system</code><span>Tokens and components</span><i>&#10003;</i></li>
+            </ul>
+            <small>Then builds with real components and tokens.</small>
+        </div>
+        <span class="hf-arrow a2" aria-hidden="true"></span>
+        <div class="hf-step hf-out">
+            <b>Storybook</b>
+            <div class="hf-card" aria-hidden="true"><span class="av"></span><span class="ln"></span><span class="ln ln2"></span><span class="sum"></span><span class="cta"></span></div>
+            <small>The screen renders to review.</small>
+        </div>
+    </div>
+    <header class="hero" id="hero">
+        <div>
+            <h1>Talkspace design system</h1>
+            <p class="hero-sub">Making the design system readable by AI, so a prompt produces on-brand screens.</p>
+        </div>
+        <a class="back-link" href="/talkspace.html">&larr; Talkspace case study</a>
+    </header>
+</div>
+
+<!-- ═══ META + THE BRIEF ═══ -->
+<div class="col">
+    <section style="padding-top: var(--s-block);" aria-label="Summary">
+        <div class="meta">
+            <div><p class="meta-label">Role</p><p class="meta-value">Product design intern, design systems and AI</p></div>
+            <div><p class="meta-label">Timeline</p><p class="meta-value">June to August 2026</p></div>
+            <div><p class="meta-label">Team</p><p class="meta-value">My design manager, with engineers and the product design team</p></div>
+            <div><p class="meta-label">Tools</p><p class="meta-value">Claude Code, Figma, Figma MCP, Storybook</p></div>
+        </div>
+        <p class="card-label">The Brief</p>
+        <p class="summary">Alongside the provider card project, my capstone at Talkspace was about the design system itself. AI tools were starting to build screens, but they could only use the parts of the system they could read. I audited how well Talkspace’s design system worked for AI, built a workflow where a designer’s prompt becomes a screen made from real components, and documented the gaps so the team could keep closing them.</p>
+
+        <div class="ps">
+            <div>
+                <p class="card-label">Problem</p>
+                <p>The design system was built for designers in Figma. When AI built a screen, it guessed at component names, props and versions, and sometimes guessed wrong.</p>
+            </div>
+            <div>
+                <p class="card-label">Solution</p>
+                <p>Find exactly where AI guesses, fix or document each gap in the code where AI reads it, and test the result with real prompts.</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 01 WHAT AI-READY MEANS ═══ -->
+<div class="col">
+    <section id="ai-ready" class="chapter part">
+        <p class="eyebrow">What AI-ready means</p>
+        <h2>AI reads the system as data, not as a Figma page</h2>
+        <p class="body">A designer learns the system from documentation pages and examples. An AI tool reads the code and the structured data behind the design: token values, component names and the props each component takes. If a rule only lives on a Figma page, the AI never sees it.</p>
+        <p class="body">The tokens matter most. A good system names colors by what they do, so AI can write “the brand surface” instead of a raw hex code, and the screen keeps working when the palette changes.</p>
+        <div class="visual layers" role="img" aria-label="Three token layers: a primitive holds the raw value, a semantic token points to it and says what it is for, and a component token points to the semantic token for one specific use.">
+            <div class="layer"><p class="tier">Primitive · the raw value</p><code><span class="swatch"></span>teal 800</code><p>Only this layer holds the actual color.</p></div>
+            <div class="layer"><p class="tier">Semantic · what it means</p><code><span class="swatch"></span>surface / brand</code><p>Points to teal 800. This is what designers and AI should pick.</p></div>
+            <div class="layer"><p class="tier">Component · where it’s used</p><code><span class="swatch"></span>button / fill</code><p>Points to the brand surface, set once inside the button.</p></div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 02 THE AUDIT ═══ -->
+<div class="col">
+    <section id="audit" class="chapter part">
+        <p class="eyebrow">The audit</p>
+        <h2>Four places where AI was guessing</h2>
+        <p class="body">I wanted a real baseline before changing anything. I first tried an open-source set of audit tools, but they looked for tokens stored the way most design systems store them, and Talkspace stores them differently. They would have reported almost no problems. So I wrote four audit skills for Claude Code that matched how Talkspace’s code is actually built, and ran them on the design system.</p>
+        <div class="visual findings">
+            <div class="finding">
+                <span class="n">1</span>
+                <div>
+                    <h3>Two color systems in one</h3>
+                    <p>The newer, well-named palette sat in the same place as a much larger set of older colors, with nothing marking which ones were current. Components also came in several versions, with no note on which to use.</p>
+                </div>
+                <div class="fix"><p class="card-label">Fix</p><p>Write down which version each app uses, and point the old color names to the new palette.</p></div>
+            </div>
+            <div class="finding">
+                <span class="n">2</span>
+                <div>
+                    <h3>Components didn’t use their own spacing</h3>
+                    <p>Almost every component used color tokens, but most spacing values were typed in by hand, and shadows had no tokens at all. AI learns from these components, so it copied the hardcoded values.</p>
+                    <div class="bars" aria-hidden="true">
+                        <div class="bar"><span>Color</span><i style="--v: 95%"></i></div>
+                        <div class="bar"><span>Spacing</span><i style="--v: 22%"></i><small>share of components using tokens</small></div>
+                    </div>
+                </div>
+                <div class="fix"><p class="card-label">Fix</p><p>Add the two missing spacing sizes and a shadow token layer, so there’s always a token to reach for.</p></div>
+            </div>
+            <div class="finding">
+                <span class="n">3</span>
+                <div>
+                    <h3>Names that broke the pattern</h3>
+                    <p>Most token names followed a clear pattern, so AI learned it and applied it everywhere, including the few names that didn’t follow it. Some components also had one name in Figma and another in code.</p>
+                </div>
+                <div class="fix"><p class="card-label">Fix</p><p>Rename the exceptions, and list every Figma-to-code name difference where AI reads it.</p></div>
+            </div>
+            <div class="finding">
+                <span class="n">4</span>
+                <div>
+                    <h3>Figma and code weren’t really connected</h3>
+                    <p>About a third of Figma components were linked to their code, and none of the links said how to use the component’s props. The links also lived only in Figma, so an AI working from the code couldn’t see them at all.</p>
+                </div>
+                <div class="fix"><p class="card-label">Fix</p><p>Add the links to the codebase with prop mappings, starting with the most-used components.</p></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 03 THE WORKFLOW ═══ -->
+<div class="col">
+    <section id="workflow" class="chapter part">
+        <p class="eyebrow">The workflow</p>
+        <h2>From a designer’s prompt to a screen made of real components</h2>
+        <p class="body">I set up Claude Code to read three files at the start of every session, so it always worked from the design system and not from memory.</p>
+        <div class="visual files">
+            <div class="file"><code>CLAUDE.md</code><p>The rules: always use design system components and tokens, never invent styles.</p></div>
+            <div class="file"><code>Session context</code><p>What I’m working on right now, and which files to look at.</p></div>
+            <div class="file"><code>Design system</code><p>Tokens, components and the gaps from the audit, written for AI to read.</p></div>
+        </div>
+        <p class="body">Then I wrote test prompts the way a designer would. Each one named the screen and its parts, but not the components or the colors, so I could see what the AI reached for on its own. The screens rendered in Storybook, and I graded each one on four things.</p>
+        <div class="visual grade">
+            <div><b>Right component</b><span>A real design system component, not a generic box.</span></div>
+            <div><b>Right props</b><span>The prop names the code actually uses.</span></div>
+            <div><b>Real tokens</b><span>Token names, never a hardcoded color.</span></div>
+            <div><b>Right version</b><span>The current version, not the oldest one.</span></div>
+        </div>
+        <p class="body">In the first test, I asked for a review summary to add to the provider card. Claude reused the card’s existing text and link styles, which showed the workflow could work when the system was clear.</p>
+    </section>
+</div>
+
+<!-- ═══ 04 THE CHANGE OF PLAN ═══ -->
+<div class="col">
+    <section id="shift" class="chapter part">
+        <p class="eyebrow">The change of plan</p>
+        <h2>Prompting is for exploring. High fidelity still starts in Figma.</h2>
+        <p class="body">Halfway through, I showed the workflow to my manager. She pointed out that designers mostly prompt for quick, low-fidelity ideas, where matching the design system matters less. For high fidelity, prompting every change (“move this 8 pixels”) is slow, and designers get there faster in Figma. So the workflow needed to help with the step from a Figma design to code, not replace Figma.</p>
+        <div class="visual lanes">
+            <div class="lane">
+                <h3>Low fidelity</h3>
+                <p class="chips"><span>Prompt</span><i>→</i><span>Many ideas</span><i>→</i><span>Crit</span></p>
+                <p>Fast and loose. It doesn’t need the real design system.</p>
+            </div>
+            <div class="lane lane--hi">
+                <h3>High fidelity</h3>
+                <p class="chips"><span>Figma</span><i>→</i><span>Claude Code</span><i>→</i><span>Coded prototype</span></p>
+                <p>Built from real components, so engineers can reuse parts of the code.</p>
+            </div>
+        </div>
+        <p class="body">I took that feedback and applied the workflow to a real project, the provider card:</p>
+        <ol class="visual steps">
+            <li><div>Wrote a PRD <span>to give Claude the problem, the data and the constraints.</span></div></li>
+            <li><div>Explored four directions <span>with a reusable prompt structure, and brought them to crit.</span></div></li>
+            <li><div>Ran a usability test <span>on the leading options.</span></div></li>
+            <li><div>Led the design review <span>with PMs, engineers and data researchers.</span></div></li>
+            <li><div>Built the high-fidelity design in code <span>using the design system.</span></div></li>
+        </ol>
+        <p class="body">The full story of that project is in the <a href="/talkspace.html">Talkspace case study</a>.</p>
+    </section>
+</div>
+
+<!-- ═══ 05 HANDOFF ═══ -->
+<div class="col">
+    <section id="handoff" class="chapter part">
+        <p class="eyebrow">Handoff</p>
+        <h2>What I documented, and what’s left</h2>
+        <p class="body">Before I left, I moved what I’d learned into documentation in the codebase, where AI tools read it.</p>
+        <div class="visual handoff">
+            <div>
+                <p class="card-label">Documented</p>
+                <ul>
+                    <li>Token architecture<small>the three layers and how they connect</small></li>
+                    <li>Version guidance<small>which component version each app uses</small></li>
+                    <li>Spacing gaps and missing tokens</li>
+                    <li>Figma-to-code name differences</li>
+                </ul>
+            </div>
+            <div>
+                <p class="card-label">Still to do</p>
+                <ul>
+                    <li>Component spec files<small>one per component: what it’s for, its props and when not to use it. The highest-impact work left.</small></li>
+                    <li>Connecting Figma and code<small>links with prop mappings, in the codebase</small></li>
+                    <li>Rerunning the baseline test<small>to measure what the fixes changed</small></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 06 LEARNINGS ═══ -->
+<div class="col">
+    <section id="learned" class="chapter part">
+        <p class="eyebrow">Learnings</p>
+        <div class="learn-split">
+            <h2>What I learned</h2>
+            <div>
+                <div class="learn-list">
+                    <div class="lesson">
+                        <h3>AI doesn’t slot in on its own.</h3>
+                        <p>It takes setup, thorough documentation and a lot of iteration before AI produces a good design. Most of my work was making the system clear enough to read, not writing prompts.</p>
+                    </div>
+                    <div class="lesson">
+                        <h3>Fit the workflow to how designers actually work.</h3>
+                        <p>I started by trying to prompt my way to finished screens. My manager’s feedback showed me where AI helps designers today: exploring early, and turning a Figma design into code later.</p>
+                    </div>
+                </div>
+                <div class="after-list">
+                    <div><p class="meta-label">With more time</p><p>I’d write spec files for the most-used components, rerun the same baseline prompts, and compare how often the AI picks the right component, props and tokens before and after.</p></div>
+                </div>
+            </div>
+        </div>
+        <a class="next-project" href="/talkspace.html">
+            <span class="eyebrow">Back to</span>
+            <span>Talkspace case study &rarr;</span>
+        </a>
+    </section>
+</div>
+
+</main>
+
+<script src="cutout.js"></script>
+<script>
+    // Hero: play the workflow one step at a time, hold on the finished screen, then start over
+    (function () {
+        var flow = document.querySelector('.hero-flow');
+        if (!flow || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var times = [0, 400, 1200, 1900, 2500, 3100, 3900, 4500];   // ms at which .on-1 … .on-7 turn on
+        function play() {
+            for (var k = 1; k <= 7; k++) flow.classList.remove('on-' + k);
+            for (var j = 1; j <= 7; j++) setTimeout(flow.classList.add.bind(flow.classList, 'on-' + j), times[j]);
+        }
+        play();
+        setInterval(play, 9000);
+    })();
+    // Side nav: highlight the chapter currently being read
+    (function () {
+        var links = [].slice.call(document.querySelectorAll('.sidebar-link'));
+        var sections = links.map(function (l) { return document.querySelector(l.getAttribute('href')); });
+        function update() {
+            var line = window.innerHeight * 0.35, current = 0;
+            sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) current = i; });
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
+            links.forEach(function (l, i) { l.classList.toggle('active', i === current); });
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    })();
+</script>
+</body>
+</html>
