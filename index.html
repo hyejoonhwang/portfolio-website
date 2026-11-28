@@ -13,25 +13,27 @@
         /* ═══ BIO SECTION ═══ */
         /* Sticker and "based in Brooklyn" sit above the bio sentence, both centered on the page */
         .bio {
-            padding: 32px var(--gap) 28px;
+            padding: 64px var(--gap) 56px;
+            min-height: 50svh;       /* the intro always takes at least half the screen, whatever its height */
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: center;
             text-align: center;
-            gap: 18px;
+            gap: 28px;
             animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
         }
 
         .bio-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 16px;
             flex-shrink: 0;
         }
 
         .bio-sticker {
             display: inline-block;
-            max-width: 120px;
+            max-width: 180px;
             transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.4s ease;
             transform: rotate(-1.5deg);
             filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1))
@@ -55,19 +57,19 @@
         .bio-location {
             display: flex;
             flex-direction: column;
-            gap: 1px;
+            gap: 2px;
         }
 
         .bio-location-based {
             font-family: 'LT Cushion', 'General Sans', sans-serif;
-            font-size: 0.72rem;
+            font-size: 0.95rem;
             font-weight: 400;
             color: var(--text-muted);
             letter-spacing: 0.02em;
         }
 
         .bio-location-city {
-            font-size: 1rem;
+            font-size: 1.45rem;
             line-height: 1.2;
         }
 
@@ -80,17 +82,30 @@
 
         .bio-body {
             font-family: 'LT Cushion', 'General Sans', sans-serif;
-            font-size: 1.12rem;
-            line-height: 1.35;
+            font-size: 1.75rem;
+            line-height: 1.3;
             color: var(--text);
             font-weight: 400;
-            letter-spacing: 0;
+            letter-spacing: -0.01em;
             flex: 1;
+            text-wrap: balance;
+        }
+
+        /* The headline breaks into 3 set lines on wide screens. Narrower screens drop the breaks and wrap naturally,
+           because the long middle line would otherwise leave a word hanging on its own. */
+        .line-break { display: none; }
+        @media (min-width: 1100px) {
+            .line-break { display: inline; }
         }
 
         .bio-body strong {
             font-weight: 700;
         }
+
+        /* "❤ loves ❤" reads as one unit, so it never splits across lines */
+        .keep-together,
+        .bio-body .cutout { white-space: nowrap; } /* cutout letters are separate boxes, so without this a word can break mid-letter */
+        .bio-body .cutout { word-spacing: 0.2em; } /* the packed cutout letters make a normal space look too tight ("AI products") */
 
         .heart {
             display: inline-block;
@@ -125,88 +140,78 @@
         }
 
         /* ═══ PROJECT GRID ═══ */
+        /* Capped near the headline's width (about 75% of a 1440px screen), so the cards sit with room around them */
         .grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: var(--gap);
-            padding: 2px var(--gap) var(--gap);
+            gap: 56px 32px;          /* rows need more room than columns, since each row ends in a title and tags */
+            width: 100%;
+            max-width: calc(1080px + 48px);
+            margin: 0 auto;
+            padding: 2px 24px 80px;
         }
 
+        /* The thumbnail */
         .card {
             border-radius: 4px;
             overflow: hidden;
             position: relative;
             aspect-ratio: 16 / 9;
-        }
-
-        /* ═══ PROJECT CARDS ═══ */
-        .project {
-            position: relative;
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            padding: 20px 24px 12px;
-            text-decoration: none;
-            color: var(--text);
-            cursor: var(--cursor-link);
             transition: opacity 0.4s ease;
         }
 
-        .project::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 50%;
-            background: linear-gradient(to top, rgba(255,255,255,0.85), transparent);
-            pointer-events: none;
-            border-radius: 0 0 4px 4px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+        /* ═══ PROJECT CARDS ═══ */
+        /* Thumbnail on top, then the title, then the tags */
+        .project {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-decoration: none;
+            color: var(--text);
+            cursor: var(--cursor-link);
         }
 
-        .project:hover::after {
-            opacity: 1;
-        }
-
-        .project-info {
-            position: relative;
-            z-index: 1;
-        }
-
-        .project:hover {
+        .project:hover .card {
             opacity: 0.88;
         }
 
         .project-info {
             display: flex;
             flex-direction: column;
-            gap: 3px;
-            opacity: 0;
-            transform: translateY(5px);
-            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            gap: 10px;
         }
 
-        .project:hover .project-info {
-            opacity: 1;
-            transform: translateY(0);
+        .project-title {
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-weight: 400;
+            font-size: 0.95rem;      /* the description; the name above it is set larger */
+            line-height: 1.4;
+            letter-spacing: 0.005em;
+            color: var(--text-muted);
+            transition: color 0.3s ease;
         }
 
-        /* Tag pills, always visible in the top-left corner */
+        /* Project name on its own line, description under it */
+        .project-title strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 1.15rem;
+            line-height: 1.3;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .project:hover .project-title {
+            color: var(--text);
+        }
+
         .project-tags {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            right: 14px;
-            z-index: 5;
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
             list-style: none;
             margin: 0;
             padding: 0;
-            pointer-events: none;
         }
 
         .project-tags li {
@@ -214,34 +219,11 @@
             font-size: 0.75rem;
             font-weight: 500;
             line-height: 1;
-            color: var(--text);
+            color: var(--text-muted);
             padding: 6px 10px 5px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.82);
-            -webkit-backdrop-filter: blur(8px);
-            backdrop-filter: blur(8px);
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border);
             white-space: nowrap;
-            /* Hidden until hover, then each pill slides down from the top, one after another */
-            opacity: 0;
-            transform: translateY(-8px);
-            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .project-tags li:nth-child(2) { transition-delay: 0.04s; }
-        .project-tags li:nth-child(3) { transition-delay: 0.08s; }
-
-        .project:hover .project-tags li,
-        .project:focus-visible .project-tags li {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .project-title {
-            font-family: 'LT Cushion', 'General Sans', sans-serif;
-            font-weight: 400;
-            font-size: 1.105rem;
-            letter-spacing: 0.01em;
         }
 
         .project-placeholder {
@@ -259,41 +241,6 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-        }
-
-        /* Gutsy card: the live view phone on the app's black, cropped by the card, with real app pieces floating around it (like BeeBud) */
-        .card-gutsy { background: #000; container-type: inline-size; }
-        .card-gutsy .g-phone {
-            inset: auto;
-            left: 50%;
-            top: 7%;
-            width: 29cqw;
-            height: auto;
-            aspect-ratio: 480 / 962;
-            transform: translateX(-50%);
-            clip-path: inset(0.3% 4.4% 0 5% round 3.6cqw); /* trim the recording's black corners outside the bezel */
-            z-index: 1;
-        }
-        .card-gutsy .g-float {
-            position: absolute;
-            height: auto;
-            border-radius: 0.6cqw;
-            outline: 1px solid rgba(255, 255, 255, 0.16); /* dark cards on black need an edge, not a shadow */
-            outline-offset: -1px;
-            pointer-events: none;
-        }
-        .card-gutsy .g-soft { filter: blur(0.25cqw); opacity: 0.6; }
-        .card-gutsy .g-hormonal  { left: 5%;   top: 8%;     width: 13cqw; }
-        .card-gutsy .g-immune    { left: 9%;   top: 41%;    width: 30cqw; z-index: 2; }
-        .card-gutsy .g-metabolic { left: 20%;  bottom: -3%; width: 11cqw; }
-        .card-gutsy .g-score     { right: 6%;  top: 9%;     width: 21cqw; }
-        .card-gutsy .g-coffee    { right: 7%;  top: 45%;    width: 28cqw; z-index: 2; }
-        .card-gutsy .g-risk      { right: 5%;  bottom: -6%; width: 11cqw; }
-        .card-gutsy::after { z-index: 3; }
-        .card-gutsy .project-info { z-index: 4; }
-        @media (hover: none) {
-            /* touch screens show the title without the hover gradient, so it goes white on black */
-            .card-gutsy .project-info { color: #fff; }
         }
 
         /* BeeBud card: the case-study hero film (three phones, the feed re-ranking), full bleed on the page ground */
@@ -332,17 +279,6 @@
             }
         }
 
-        /* Touch screens can't hover, so their titles stay visible */
-        @media (hover: none) {
-            .project-info { opacity: 1; transform: none; }
-            .project-tags li { opacity: 1; transform: none; }
-        }
-
-        /* Reduced motion: the pills fade in without sliding */
-        @media (prefers-reduced-motion: reduce) {
-            .project-tags li { transform: none; }
-        }
-
         /* ═══ MOBILE ═══ */
         @media (max-width: 640px) {
             nav {
@@ -354,16 +290,15 @@
                 padding: 20px 20px 16px;
             }
 
-            .bio-body { font-size: 1.15rem; }
+            .bio-body { font-size: 1.35rem; }
+            .bio-sticker { max-width: 140px; }
 
             .grid {
                 grid-template-columns: 1fr;
                 grid-template-rows: auto;
                 flex: none;
-            }
-
-            .project {
-                min-height: 220px;
+                gap: 40px;
+                padding: 2px 16px 56px;
             }
         }
     </style>
@@ -405,60 +340,46 @@
             </div>
             <div class="bio-right">
                 <p class="bio-body">
-                    A product designer who <span class="heart" style="transform:rotate(-12deg)">&#x2764;</span> <strong>loves</strong> <span class="heart" style="transform:rotate(10deg)">&#x2764;</span> <em>digging</em> into research, <em>untangling</em> <span class="cutout">messy</span> problems,<br>and <a href="/play.html" class="bio-link"><span class="hammer" style="transform:rotate(-8deg)">&#x1F528;</span> <strong>building</strong></a> clear <em>systems</em> grounded in real <span class="cutout">human</span> <em>behavior</em>.
+                    A product designer with a head for <span class="cutout">business</span>,<br class="line-break"> who <span class="keep-together"><span class="heart" style="transform:rotate(-12deg)">&#x2764;</span> <strong>loves</strong> <span class="heart" style="transform:rotate(10deg)">&#x2764;</span></span> designing <span class="cutout">AI products</span> for complicated, <span class="keep-together">data-heavy</span> problems<br class="line-break"> and <a href="/play.html" class="bio-link"><span class="hammer" style="transform:rotate(-8deg)">&#x1F528;</span> <strong>builds</strong></a> the design system and solution in <span class="cutout">code</span>.
                 </p>
             </div>
         </div>
 
         <div class="grid">
-            <a href="/talkspace.html" class="card project card-talkspace">
-                <ul class="project-tags" aria-label="Tags"><li>internship</li><li>design system</li><li>shipped</li></ul>
-                <video src="talkspace/hero.mp4" poster="talkspace/hero-poster.jpg" autoplay muted loop playsinline></video>
+            <a href="/talkspace.html" class="project">
+                <div class="card card-talkspace">
+                    <video src="talkspace/hero.mp4" poster="talkspace/hero-poster.jpg" autoplay muted loop playsinline></video>
+                </div>
                 <div class="project-info">
-                    <span class="project-title">Talkspace — Provider Reviews</span>
+                    <span class="project-title"><strong>Talkspace</strong> Showing members what a provider is like before they book</span>
+                    <ul class="project-tags" aria-label="Tags"><li>internship</li><li>design system</li><li>shipped</li></ul>
                 </div>
             </a>
-            <a href="/er-wiki.html" class="card project card-erwiki">
-                <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>solo</li><li>prototype</li></ul>
-                <video src="er-wiki/card-hero.mp4" poster="er-wiki/card-hero-poster.webp" autoplay muted loop playsinline></video>
+            <a href="/er-wiki.html" class="project">
+                <div class="card card-erwiki">
+                    <video src="er-wiki/card-hero.mp4" poster="er-wiki/card-hero-poster.webp" autoplay muted loop playsinline></video>
+                </div>
                 <div class="project-info">
-                    <span class="project-title">ER Wiki</span>
+                    <span class="project-title"><strong>NYU ITP Equipment Room</strong> Finding any gear without asking the group chat</span>
+                    <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>solo</li><li>prototype</li></ul>
                 </div>
             </a>
-            <a href="/beebud.html" class="card project card-beebud">
-                <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>solo</li><li>prototype</li></ul>
-                <video src="beebud/card-feed.mp4" poster="beebud/card-feed-poster.webp" autoplay muted loop playsinline></video>
+            <a href="/weave.html" class="project">
+                <div class="card p1">
+                    <video src="Weave/Principle 02.mp4" autoplay muted loop playsinline></video>
+                </div>
                 <div class="project-info">
-                    <span class="project-title">BeeBud — Event Matching</span>
+                    <span class="project-title"><strong>Weave</strong> An AI workspace for companies finding and working with partners overseas</span>
+                    <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>team</li><li>prototype</li></ul>
                 </div>
             </a>
-            <a href="/controlmylaptop.html" class="card project">
-                <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>solo</li><li>live web app</li></ul>
-                <video src="controlmylaptop/card.mp4" poster="controlmylaptop/card-poster.webp" autoplay muted loop playsinline></video>
-                <div class="project-info">
-                    <span class="project-title">Control My Laptop</span>
+            <a href="/beebud.html" class="project">
+                <div class="card card-beebud">
+                    <video src="beebud/card-feed.mp4" poster="beebud/card-feed-poster.webp" autoplay muted loop playsinline></video>
                 </div>
-            </a>
-
-            <a href="/weave.html" class="card project p1">
-                <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>team</li><li>prototype</li></ul>
-                <video src="Weave/Principle 02.mp4" autoplay muted loop playsinline></video>
                 <div class="project-info">
-                    <span class="project-title">Weave — Global Market Entry</span>
-                </div>
-            </a>
-
-            <a href="/gutsy.html" class="card project card-gutsy">
-                <ul class="project-tags" aria-label="Tags"><li>designathon</li><li>speculative</li><li>prototype</li></ul>
-                <img class="g-float g-soft g-hormonal" src="gutsy/c-hormonal.jpg" width="266" height="285" alt="">
-                <img class="g-float g-immune" src="gutsy/c-immune.jpg" width="656" height="352" alt="">
-                <img class="g-float g-soft g-metabolic" src="gutsy/c-metabolic.jpg" width="270" height="306" alt="">
-                <video class="g-phone" src="gutsy/live-view.mp4" poster="gutsy/live-view-poster.jpg" autoplay muted loop playsinline></video>
-                <img class="g-float g-score" src="gutsy/c-score.jpg" width="590" height="400" alt="">
-                <img class="g-float g-coffee" src="gutsy/c-coffee.jpg" width="556" height="322" alt="">
-                <img class="g-float g-soft g-risk" src="gutsy/c-risk.jpg" width="268" height="280" alt="">
-                <div class="project-info">
-                    <span class="project-title">Gutsy</span>
+                    <span class="project-title"><strong>BeeBud</strong> Matching events to the mood you’re in tonight</span>
+                    <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>solo</li><li>prototype</li></ul>
                 </div>
             </a>
         </div>

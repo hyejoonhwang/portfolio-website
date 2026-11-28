@@ -129,6 +129,7 @@
         /* ═══ CURRENTLY ═══ */
         .currently {
             padding-top: 0;
+            margin-top: 24px;   /* extra room under the photo stack, on top of the column's 28px gap */
         }
 
         /* Left column text in Neulis (the polaroid caption stays handwritten) */
@@ -138,7 +139,7 @@
 
         .currently-label {
             font-family: 'LT Cushion', 'General Sans', sans-serif;
-            font-size: 0.75rem;
+            font-size: 0.95rem;   /* a little bigger than before so the cutout letters stay readable */
             font-weight: 500;
             letter-spacing: 0.02em;
             text-transform: lowercase;
@@ -447,7 +448,7 @@
 
         /* book covers keep their taller shape (cover from Open Library) */
         .np-card--book { width: 120px; }
-        .np-card--book img { aspect-ratio: 322 / 500; }
+        .np-card--book img { aspect-ratio: 381 / 500; }
 
         .np-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 
@@ -459,6 +460,173 @@
 
         @media (prefers-reduced-motion: reduce) {
             .np-card { transition: opacity 0.2s ease; }
+        }
+
+
+        /* ═══ RECENT ADVENTURES ═══
+           Sits on the same two-column grid as the section above:
+           heading in the left column, the list in the right column. */
+        .adventures {
+            display: flex;
+            gap: 80px;
+            width: 100%;
+            max-width: 1100px;
+            margin: 96px auto 0;
+            padding: 0 48px;
+        }
+
+        .adventures-heading {
+            flex: 0 0 340px;
+            text-align: left;
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-weight: 400;
+            font-size: 1.65rem;
+            line-height: 1.35;
+            letter-spacing: -0.01em;
+            color: var(--text);
+        }
+
+        .adventures-heading .cutout { white-space: nowrap; }
+
+        .adv-list {
+            flex: 1;
+            min-width: 0;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .adv-item {
+            display: grid;
+            grid-template-columns: 40px 1fr auto;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .adv-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid var(--border);   /* keeps white logos (NYU) from melting into the page */
+        }
+
+        .adv-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .adv-role {
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--text);
+        }
+
+        .adv-org,
+        .adv-dates {
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-muted);
+        }
+
+        .adv-dates {
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        @media (max-width: 900px) {
+            .adventures { gap: 48px; padding: 0 32px; margin-top: 72px; }
+            .adventures-heading { flex: 0 0 260px; }
+        }
+
+        @media (max-width: 640px) {
+            .adventures { flex-direction: column; gap: 24px; padding: 0 20px; margin-top: 56px; }
+            .adventures-heading { flex: none; font-size: 1.4rem; }
+            /* dates move under the org so long role names keep their room */
+            .adv-item { grid-template-columns: 40px 1fr; align-items: start; }
+            .adv-dates { grid-column: 2; text-align: left; margin-top: -12px; }
+        }
+
+
+        /* Photos under the list: one row that slides left on a loop, like a conveyor belt.
+           The track holds the photos twice; moving it by exactly half makes the loop seamless.
+           It pauses on hover, and stays still (scrollable by hand) for reduced motion. */
+        .adv-gallery {
+            --photo-h: 260px;
+            width: 100%;
+            max-width: 1100px;
+            margin: 64px auto 0;
+            padding: 0 48px;
+        }
+
+        .adv-gallery {
+            overflow: hidden;
+            /* crisp edges, cut exactly where the content above starts and ends (inside the side padding) */
+            clip-path: inset(0 48px);
+        }
+
+        .adv-track {
+            display: flex;
+            width: max-content;
+            animation: adv-slide 109s linear infinite;   /* about 25px a second; scale this with the number of photos */
+        }
+
+        .adv-set-copy { display: contents; }
+
+        .adv-gallery:hover .adv-track { animation-play-state: paused; }
+
+        /* Once the script below takes over, it moves the track itself (so people can scroll and drag it).
+           The CSS animation above stays as the fallback if the script doesn't run. */
+        .adv-gallery.is-live { touch-action: pan-y; cursor: grab; }   /* phones: vertical swipes still scroll the page */
+        .adv-gallery.is-live.is-dragging { cursor: grabbing; }
+        .adv-gallery.is-live .adv-track { animation: none; will-change: transform; }
+        .adv-gallery.is-live img { -webkit-user-drag: none; user-select: none; }
+
+        @keyframes adv-slide {
+            to { transform: translateX(-50%); }
+        }
+
+        .adv-photo {
+            flex: none;
+            margin: 0 16px 0 0;   /* spacing as margin, not gap, so the two halves measure exactly the same */
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .adv-photo img {
+            height: var(--photo-h);
+            width: auto;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .adv-photo figcaption {
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .adv-track { animation: none; }
+            .adv-gallery { overflow-x: auto; }
+            .adv-set-copy { display: none; }
+        }
+
+        @media (max-width: 900px) {
+            .adv-gallery { padding: 0 32px; margin-top: 48px; clip-path: inset(0 32px); }
+        }
+
+        @media (max-width: 640px) {
+            .adv-gallery { --photo-h: 200px; padding: 0; margin-top: 40px; clip-path: none; }
         }
 
         /* ═══ TABLET ═══ */
@@ -552,11 +720,11 @@
         <aside class="about-left">
             <button type="button" class="photo-stack" aria-label="Show the next photo">
                 <span class="photo-card" data-pos="0" style="--z: 0; --pos: 0">
-                    <img src="images/about/polaroid-1.jpg" width="720" height="960" alt="Summer on a Brooklyn sidewalk in sunglasses">
+                    <img src="images/about/polaroid-2.jpg" width="720" height="960" alt="Studio portrait of Summer in a white tank top">
                     <span class="photo-caption">&nbsp;</span>
                 </span>
                 <span class="photo-card" data-pos="1" style="--z: 1; --pos: 1">
-                    <img src="images/about/polaroid-2.jpg" width="720" height="960" alt="Studio portrait of Summer in a white tank top" loading="lazy">
+                    <img src="images/about/polaroid-1.jpg" width="720" height="960" alt="Summer on a Brooklyn sidewalk in sunglasses" loading="lazy">
                     <span class="photo-caption">&nbsp;</span>
                 </span>
                 <span class="photo-card" data-pos="2" style="--z: 2; --pos: 2">
@@ -576,15 +744,15 @@
 
 
             <div class="currently">
-                <p class="currently-label">Currently</p>
+                <p class="currently-label"><span class="cutout">currently</span></p>
                 <dl class="currently-items">
                     <div class="currently-item">
                         <dt>Reading</dt>
-                        <dd><span class="np-track np-track--hover" tabindex="0"><em>The Design of Everyday Things</em> by Don Norman<span class="np-card np-card--book" aria-hidden="true"><img src="images/about/reading-cover.jpg" width="322" height="500" alt="" loading="lazy"></span></span></dd>
+                        <dd><span class="np-track np-track--hover" tabindex="0"><em>Designing AI Interfaces</em> by Louise Macfadyen<span class="np-card np-card--book" aria-hidden="true"><img src="images/about/reading-cover-ai-interfaces.jpg" width="381" height="500" alt="" loading="lazy"></span></span></dd>
                     </div>
                     <div class="currently-item">
                         <dt>Exploring</dt>
-                        <dd>Design systems for AI workflows</dd>
+                        <dd>How AI and human wellbeing can coexist</dd>
                     </div>
                     <div class="currently-item">
                         <dt>Listening</dt>
@@ -616,6 +784,140 @@
 
         </section>
     </main>
+
+    <section class="adventures" aria-labelledby="adventures-heading">
+        <h2 class="adventures-heading" id="adventures-heading">Recent <span class="cutout">adventures</span></h2>
+        <ol class="adv-list">
+                <li class="adv-item">
+                    <img class="adv-logo" src="images/about/logos/25madison.png" width="40" height="40" alt="" loading="lazy">
+                    <div class="adv-text">
+                        <span class="adv-role">Product Design Fellow</span>
+                        <span class="adv-org">25madison · Apprenticeship</span>
+                    </div>
+                    <span class="adv-dates">Sep 2026 – Present</span>
+                </li>
+                <li class="adv-item">
+                    <img class="adv-logo" src="images/about/logos/nyu.svg" width="40" height="40" alt="" loading="lazy">
+                    <div class="adv-text">
+                        <span class="adv-role">Equipment Room Floor Staff</span>
+                        <span class="adv-org">New York University · Part-time</span>
+                    </div>
+                    <span class="adv-dates">Jun 2026 – Present</span>
+                </li>
+                <li class="adv-item">
+                    <img class="adv-logo" src="images/about/logos/nyu-ux-club.jpg" width="40" height="40" alt="" loading="lazy">
+                    <div class="adv-text">
+                        <span class="adv-role">Outreach Lead</span>
+                        <span class="adv-org">NYU UX Club</span>
+                    </div>
+                    <span class="adv-dates">May 2026 – Present</span>
+                </li>
+                <li class="adv-item">
+                    <img class="adv-logo" src="images/about/logos/kana.jpg" width="40" height="40" alt="" loading="lazy">
+                    <div class="adv-text">
+                        <span class="adv-role">Creative Team</span>
+                        <span class="adv-org">KANA (Korean Association of New York Artists)</span>
+                    </div>
+                    <span class="adv-dates">Feb 2024 – Present</span>
+                </li>
+                <li class="adv-item">
+                    <img class="adv-logo" src="images/about/logos/talkspace.png" width="40" height="40" alt="" loading="lazy">
+                    <div class="adv-text">
+                        <span class="adv-role">Product Design Intern (Design Systems &amp; AI)</span>
+                        <span class="adv-org">Talkspace</span>
+                    </div>
+                    <span class="adv-dates">Jun – Aug 2026</span>
+                </li>
+                <li class="adv-item">
+                    <img class="adv-logo" src="images/about/logos/curated.png" width="40" height="40" alt="" loading="lazy">
+                    <div class="adv-text">
+                        <span class="adv-role">VFX Compositor</span>
+                        <span class="adv-org">Curated · Full-time</span>
+                    </div>
+                    <span class="adv-dates">Jun 2022 – May 2025</span>
+                </li>
+        </ol>
+    </section>
+
+    <div class="adv-gallery">
+        <div class="adv-track">
+            <figure class="adv-photo">
+                <img src="images/about/adventures/kana-talk.jpg" width="958" height="720" alt="Summer moderating a KANA Talk Talk Talk session with a speaker" loading="lazy">
+                <figcaption>KANA</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/kana-qa.jpg" width="958" height="720" alt="Summer running the Q&amp;A board at a KANA panel" loading="lazy">
+                <figcaption>KANA</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/kana-group.jpg" width="1080" height="720" alt="A big group photo of the audience and speakers after a KANA Talk Talk Talk event" loading="lazy">
+                <figcaption>KANA</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/talkspace.jpg" width="540" height="720" alt="Summer pointing to the Talkspace sign at the office" loading="lazy">
+                <figcaption>Talkspace</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/ux-club.jpg" width="967" height="720" alt="NYU UX Club members together at an event" loading="lazy">
+                <figcaption>NYU UX Club</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/ux-design-week.jpg" width="540" height="720" alt="A photo-booth strip from NYU UX Club Design Week 2026, held up in front of the event sign" loading="lazy">
+                <figcaption>NYU UX Club</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/ux-dumplings.jpg" width="1080" height="720" alt="Summer and friends eating dumplings at an NYU UX Club event" loading="lazy">
+                <figcaption>NYU UX Club</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/equipment-room.jpg" width="540" height="720" alt="Summer at a sticker-covered laptop in the NYU ITP Equipment Room, making peace signs" loading="lazy">
+                <figcaption>NYU ITP Equipment Room</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/equipment-room-desk.jpg" width="503" height="720" alt="Summer smiling at the NYU ITP Equipment Room front desk" loading="lazy">
+                <figcaption>NYU ITP Equipment Room</figcaption>
+            </figure>
+            <!-- second copy so the loop is seamless; hidden from screen readers -->
+            <div class="adv-set-copy" aria-hidden="true">
+            <figure class="adv-photo">
+                <img src="images/about/adventures/kana-talk.jpg" width="958" height="720" alt="" loading="lazy">
+                <figcaption>KANA</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/kana-qa.jpg" width="958" height="720" alt="" loading="lazy">
+                <figcaption>KANA</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/kana-group.jpg" width="1080" height="720" alt="" loading="lazy">
+                <figcaption>KANA</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/talkspace.jpg" width="540" height="720" alt="" loading="lazy">
+                <figcaption>Talkspace</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/ux-club.jpg" width="967" height="720" alt="" loading="lazy">
+                <figcaption>NYU UX Club</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/ux-design-week.jpg" width="540" height="720" alt="" loading="lazy">
+                <figcaption>NYU UX Club</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/ux-dumplings.jpg" width="1080" height="720" alt="" loading="lazy">
+                <figcaption>NYU UX Club</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/equipment-room.jpg" width="540" height="720" alt="" loading="lazy">
+                <figcaption>NYU ITP Equipment Room</figcaption>
+            </figure>
+            <figure class="adv-photo">
+                <img src="images/about/adventures/equipment-room-desk.jpg" width="503" height="720" alt="" loading="lazy">
+                <figcaption>NYU ITP Equipment Room</figcaption>
+            </figure>
+            </div>
+        </div>
+    </div>
 
     <footer class="site-footer">
         <div class="footer-who">
@@ -855,6 +1157,90 @@
 
         update();
         setInterval(update, 30000);
+    })();
+    </script>
+    <script>
+    /* Recent adventures photo row.
+       Slides left on its own at about 25px a second. While the pointer is over it, it stops
+       and follows horizontal scrolling (trackpad swipe, or Shift + mouse wheel) and dragging.
+       Swiping works on phones too. It wraps around seamlessly in both directions because the
+       track holds the photos twice. Reduced motion keeps the plain, hand-scrollable row. */
+    (function () {
+        var gallery = document.querySelector('.adv-gallery');
+        if (!gallery) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var track = gallery.querySelector('.adv-track');
+
+        var SPEED = 25;          // px per second while sliding on its own
+        var offset = 0;          // how far the track has moved left, in px
+        var half = 0;            // width of one copy of the photos
+        var hovering = false;
+        var dragging = false;
+        var dragStartX = 0, dragStartOffset = 0;
+        var resumeAt = 0;        // phones: wait a moment after a swipe before sliding again
+        var last = performance.now();
+
+        function measure() { half = track.scrollWidth / 2; }
+        function wrap() {
+            if (half <= 0) return;
+            offset = ((offset % half) + half) % half;   // keep within one copy, either direction
+        }
+        function render() { track.style.transform = 'translateX(' + (-offset) + 'px)'; }
+
+        function tick(now) {
+            var dt = Math.min((now - last) / 1000, 0.1);
+            last = now;
+            if (!hovering && !dragging && now >= resumeAt) offset += SPEED * dt;
+            wrap();
+            render();
+            requestAnimationFrame(tick);
+        }
+
+        gallery.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovering = true; });
+        gallery.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hovering = false; });
+
+        // Horizontal scrolling while hovered. Vertical wheel still scrolls the page,
+        // except with Shift held, which turns it sideways (the usual browser convention).
+        gallery.addEventListener('wheel', function (e) {
+            var dx = e.deltaX;
+            if (e.shiftKey && Math.abs(e.deltaY) > Math.abs(dx)) dx = e.deltaY;
+            if (Math.abs(dx) < Math.abs(e.deltaY) && !e.shiftKey) return;   // mostly vertical: let the page scroll
+            e.preventDefault();   // also stops the trackpad "swipe back" gesture while over the row
+            offset += dx;
+            resumeAt = performance.now() + 1500;
+        }, { passive: false });
+
+        // Drag with the mouse, swipe with a finger
+        gallery.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            dragging = true;
+            dragStartX = e.clientX;
+            dragStartOffset = offset;
+            gallery.classList.add('is-dragging');
+            try { gallery.setPointerCapture(e.pointerId); } catch (err) {}   // keeps the drag going if the pointer leaves the row
+        });
+        gallery.addEventListener('pointermove', function (e) {
+            if (!dragging) return;
+            offset = dragStartOffset - (e.clientX - dragStartX);
+        });
+        function endDrag() {
+            if (!dragging) return;
+            dragging = false;
+            gallery.classList.remove('is-dragging');
+            resumeAt = performance.now() + 1500;
+        }
+        gallery.addEventListener('pointerup', endDrag);
+        gallery.addEventListener('pointercancel', endDrag);
+
+        // Images load lazily, so re-measure as they arrive and when the window changes size
+        track.querySelectorAll('img').forEach(function (img) {
+            if (!img.complete) img.addEventListener('load', measure);
+        });
+        window.addEventListener('resize', measure);
+
+        measure();
+        gallery.classList.add('is-live');
+        requestAnimationFrame(tick);
     })();
     </script>
 </body>
