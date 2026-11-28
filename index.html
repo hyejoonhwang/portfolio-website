@@ -134,6 +134,25 @@
             padding: 2px 24px 80px;
         }
 
+        /* Section headings: the About page's heading style (LT Cushion, one cutout word),
+           lined up with the left edge of the cards */
+        .work-heading {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: calc(1080px + 48px);
+            margin: 0 auto;
+            padding: 8px 24px 20px;
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-weight: 400;
+            font-size: 1.65rem;
+            line-height: 1.35;
+            letter-spacing: -0.01em;
+            color: var(--text);
+        }
+
+        .work-heading .cutout { white-space: nowrap; }
+        .work-heading { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both; }   /* arrives with its cards */
+
         /* The thumbnail */
         .card {
             border-radius: 4px;
@@ -240,6 +259,36 @@
         /* Talkspace design system card: the case-study hero workflow, on its own pale Talkspace teal */
         .card-tsds { background: #E1F0EE; }
 
+        /* Find Pattern card: a drawn still on the site's wheat (no incubation screens until they're cleared).
+           Not a link yet: hovering shows "Coming soon" over the image, by opacity only. On touch screens,
+           where there's no hover, the label stays in the corner. */
+        .card-findpattern { background: var(--wheat); }
+        .project img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .project--soon { cursor: var(--cursor-default); }
+        .project--soon:hover .card { opacity: 1; }
+        .soon-tag {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: color-mix(in srgb, var(--text) 32%, transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .soon-tag span {
+            padding: 9px 16px 8px;
+            border-radius: 999px;
+            background: var(--surface);
+            font-family: 'LT Cushion', 'General Sans', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+        .project--soon:hover .soon-tag { opacity: 1; }
+        @media (hover: none) {
+            .soon-tag { opacity: 1; background: none; place-items: start end; padding: 12px; }
+        }
+
         /* ═══ STAGGER ANIMATIONS ═══ */
         .grid > :nth-child(1) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
         .grid > :nth-child(2) { animation: fadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
@@ -278,6 +327,7 @@
             }
 
             .bio-body { font-size: 1.35rem; }
+            .work-heading { padding: 4px 16px 16px; font-size: 1.4rem; }
             .bio-sticker { max-width: 140px; }
 
             .grid {
@@ -326,6 +376,8 @@
             </div>
         </div>
 
+        <section class="work-section" aria-labelledby="ws-product">
+        <h2 class="work-heading" id="ws-product">Product <span class="cutout">design</span></h2>
         <div class="grid">
             <a href="/talkspace.html" class="project">
                 <div class="card card-talkspace">
@@ -363,6 +415,12 @@
                     <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>solo</li><li>prototype</li></ul>
                 </div>
             </a>
+        </div>
+        </section>
+
+        <section class="work-section" aria-labelledby="ws-systems">
+        <h2 class="work-heading" id="ws-systems">Design systems and <span class="cutout">AI workflows</span></h2>
+        <div class="grid">
             <a href="/talkspace-design-system.html" class="project">
                 <div class="card card-tsds">
                     <video src="talkspace/ds-card.mp4" poster="talkspace/ds-card-poster.webp" autoplay muted loop playsinline></video>
@@ -372,7 +430,18 @@
                     <ul class="project-tags" aria-label="Tags"><li>internship</li><li>design system</li><li>AI workflow</li></ul>
                 </div>
             </a>
+            <div class="project project--soon" aria-disabled="true">
+                <div class="card card-findpattern">
+                    <img src="find-pattern/card.webp" alt="A pattern library beside an AI answer that cites one of its patterns as evidence">
+                    <span class="soon-tag"><span>Coming soon</span></span>
+                </div>
+                <div class="project-info">
+                    <span class="project-title"><strong>Find Pattern</strong> Helping 25madison design new AI products from what past incubations already solved</span>
+                    <ul class="project-tags" aria-label="Tags"><li>fellowship</li><li>co-lead</li><li>AI workflow</li></ul>
+                </div>
+            </div>
         </div>
+        </section>
     </main>
 
     <footer class="site-footer">
