@@ -67,7 +67,7 @@
         /* ═══ TYPE ═══ */
         .eyebrow { font-family: 'Manrope', sans-serif; font-size: var(--t-label); font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); margin-bottom: var(--s-label); }
         h2 { font-family: 'Manrope', sans-serif; font-size: var(--t-title); font-weight: 600; line-height: 1.25; letter-spacing: -0.8px; color: var(--text); margin-bottom: var(--s-body); max-width: 760px; }
-        .body { font-family: 'Inter', sans-serif; font-size: var(--t-body); line-height: 1.6; color: var(--text-secondary); max-width: 680px; }
+        .body { font-family: 'Inter', sans-serif; font-size: var(--t-body); line-height: 1.6; color: var(--text-secondary); max-width: 800px; }
         .body + .body { margin-top: var(--s-body); }
         .body strong { color: var(--text); font-weight: 600; }
         .caption { font-family: 'Inter', sans-serif; font-size: var(--t-small); line-height: 1.5; color: var(--text-muted); margin-top: var(--s-label); }
@@ -208,8 +208,20 @@
 
         /* Three directions */
         /* Subgrid: the card images differ in height, so image, title and text each share one row across the three columns */
+        /* Overview: the solution's evidence line, and the two parts said once in small grey text */
+        .ps p.ps-note:not(.card-label) { margin-top: var(--s-label); font-family: 'Inter', sans-serif; font-size: var(--t-small); font-weight: 400; line-height: 1.5; letter-spacing: 0; color: var(--text-secondary); }
+        .parts-line { margin-top: var(--s-block); font-family: 'Inter', sans-serif; font-size: var(--t-small); color: var(--text-muted); }
+        .parts-line a { color: var(--text-secondary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+        .parts-line a:hover { color: var(--accent); }
+        /* Before: the old card with a label on each part, a short leader running from the label to the card's edge */
+        .anno { display: grid; grid-template-columns: 300px 160px; gap: 0 16px; margin-left: 0; }
+        .anno img { width: 100%; height: auto; display: block; }
+        .anno-labels { position: relative; list-style: none; margin: 0; padding: 0; }
+        .anno-labels li { position: absolute; left: 0; top: var(--y); transform: translateY(-50%); padding-left: 40px; font-family: 'Inter', sans-serif; font-size: var(--t-small); color: var(--text-secondary); white-space: nowrap; }
+        .anno-labels li::before { content: ''; position: absolute; left: -16px; top: 50%; width: 48px; border-top: 1px solid var(--text-muted); }
+        .badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 100px; background: var(--ts-mint); font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; vertical-align: 2px; }
         .explore-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; row-gap: 0; }
-        .explore-col { display: grid; grid-template-rows: subgrid; grid-row: span 4; }
+        .explore-col { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
         /* Same top, same crop line just under the tallest green block, so the three blocks sit in one band */
         .explore-shot { aspect-ratio: 686 / 730; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent); mask-image: linear-gradient(to bottom, #000 80%, transparent); }
         .explore-shot img { width: 100%; height: auto; display: block; }
@@ -326,7 +338,7 @@
         :root { --display: 'Crimson Pro', Georgia, serif; --t-body: 16px; --t-title: 36px; }
         @media (max-width: 760px) { :root { --t-title: 28px; } }
         .main-content, .main-content *, .sidebar, .sidebar * { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; text-transform: none; }
-        .main-content :is(h2, .hero h1, .meta-label, .ps .big, .ps p:not(.card-label), .finding-num, .parts-what, .end-list .meta-label, .next-project span:last-child) { font-family: var(--display); }
+        .main-content :is(h2, .hero h1, .meta-label, .ps .big, .ps p:not(.card-label), .finding-num, .end-list .meta-label, .next-project span:last-child) { font-family: var(--display); }
         .hero h1 { font-weight: 400; line-height: 1.09; letter-spacing: -0.05em; }
         h2 { font-weight: 300; line-height: 1.09; letter-spacing: -0.05em; margin-bottom: 20px; }
         .body, .summary, .caption, .hero-sub { letter-spacing: -0.02em; }
@@ -352,15 +364,7 @@
         .ps .big { display: inline; font-weight: 400; font-size: 26px; letter-spacing: -0.035em; margin: 0; color: var(--accent); }
 
         /* The project in two parts */
-        .parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: var(--s-block); }
-        .parts-item { display: block; padding: 24px 24px calc(24px + var(--step)); background: var(--ts-mint); text-decoration: none; color: var(--text); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--step)), 75% calc(100% - var(--step)), 75% 100%, 16px 100%, 16px calc(100% - var(--step) / 2), 0 calc(100% - var(--step) / 2)); }
-        .parts-item + .parts-item { background: var(--ts-blue); }
-        .parts-num { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
-        .parts-what { font-weight: 300; font-size: 26px; line-height: 1.15; letter-spacing: -0.035em; margin-bottom: 12px; }
-        .parts-status { font-size: 14px; color: var(--text-secondary); }
-        .parts-item:hover .parts-what { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
-        .research-turn { margin-top: var(--s-chapter) !important; }
 
         /* Testing: a card image beside its numbers, rules between results */
         .result-group + .result-group { margin-top: var(--s-chapter); }
@@ -391,7 +395,10 @@
         .next-project span:last-child { font-weight: 300; letter-spacing: -0.05em; }
 
         @media (max-width: 760px) {
-            .ps, .parts { grid-template-columns: 1fr; gap: 24px; }
+            .ps { grid-template-columns: 1fr; gap: 24px; }
+            .anno { grid-template-columns: minmax(0, 220px) 120px; gap: 0 12px; }
+            .anno-labels li { padding-left: 24px; }
+            .anno-labels li::before { width: 18px; }
             .result-feature { grid-template-columns: 1fr; gap: 24px; }
             .result-feature img, .result-feature .marked { max-width: 280px; }
             .end-list > div { grid-template-columns: 1fr; gap: 4px; }
@@ -425,9 +432,11 @@
 <aside class="sidebar" aria-label="On this page">
     <p class="sidebar-title">On this page</p>
     <a href="#overview" class="sidebar-link active">Overview</a>
-    <a href="#research" class="sidebar-link">Research</a>
-    <a href="#shipped" class="sidebar-link">Part 1 · MVP</a>
-    <a href="#beyond" class="sidebar-link">Part 2 · Redesign</a>
+    <a href="#before" class="sidebar-link">Before</a>
+    <a href="#exploration" class="sidebar-link">Exploration</a>
+    <a href="#constraint" class="sidebar-link">Constraint</a>
+    <a href="#decision" class="sidebar-link">Decision</a>
+    <a href="#beyond" class="sidebar-link">After the handoff</a>
     <a href="#results" class="sidebar-link">Testing</a>
     <a href="#design-system" class="sidebar-link">Design system</a>
     <a href="#learned" class="sidebar-link">Learnings</a>
@@ -455,58 +464,110 @@
             <div><p class="meta-label">Tools</p><p class="meta-value">Claude Code, FigJam</p></div>
         </div>
         <p class="card-label">The Brief</p>
-        <p class="summary">During onboarding, Talkspace matches every member with a provider automatically. As a product design intern at Talkspace, I worked on what members see when they choose a provider. I wanted them to get a feel for what a session might be like before they booked. Could reviews help someone pick a therapist without making providers with few reviews look like worse options?</p>
+        <p class="summary">During onboarding, Talkspace matched each member with a provider automatically, and only 40% of them made it to a first session. This project proposes a new flow: members choose their own provider during onboarding, and see each provider’s reviews along the way.</p>
+        <p class="summary">As a product design intern at Talkspace, I worked on what members see when they choose a provider.</p>
+
+        <!-- The new flow: one Intake splits into auto-match or choosing, both read reviews, both join before booking -->
+        <div class="flows flows--wide" role="img" aria-label="Before: intake, auto-match, book a first session, first session. With this project, intake leads to either auto-match or choosing your provider; both paths then read reviews, and join again to book a first session and the first session.">
+            <p class="flow-label">Before</p>
+            <span class="flow-step" style="grid-area: 2 / 1;">Intake</span>
+            <span class="flow-arrow" style="grid-area: 2 / 2;"></span>
+            <span class="flow-step" style="grid-area: 2 / 3;">Auto-match</span>
+            <span class="flow-arrow" style="grid-area: 2 / 4 / auto / span 3;"></span>
+            <span class="flow-step" style="grid-area: 2 / 7;">Book a first session</span>
+            <span class="flow-arrow" style="grid-area: 2 / 8;"></span>
+            <span class="flow-step" style="grid-area: 2 / 9;">First session</span>
+            <p class="flow-label flow-label--new" style="grid-row: 3;">With this project</p>
+            <span class="flow-step" style="grid-area: 4 / 1 / span 2;">Intake</span>
+            <svg class="flow-join" style="grid-area: 4 / 2 / span 2;" viewBox="0 0 40 84"><defs><marker id="flow-head-a" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 .5 5.5 3 1 5.5" fill="none" stroke="currentColor"/></marker></defs><path d="M0 42H10" fill="none" stroke="currentColor"/><path d="M10 42 39 18" fill="none" stroke="currentColor" marker-end="url(#flow-head-a)"/><path d="M10 42 39 66" fill="none" stroke="currentColor" marker-end="url(#flow-head-a)"/></svg>
+            <span class="flow-step" style="grid-area: 4 / 3;">Auto-match</span>
+            <span class="flow-step flow-step--new" style="grid-area: 5 / 3;">Choose your provider</span>
+            <span class="flow-arrow" style="grid-area: 4 / 4;"></span>
+            <span class="flow-arrow" style="grid-area: 5 / 4;"></span>
+            <span class="flow-step flow-step--focus" style="grid-area: 4 / 5;">Read reviews</span>
+            <span class="flow-step flow-step--focus" style="grid-area: 5 / 5;">Read reviews</span>
+            <svg class="flow-join" style="grid-area: 4 / 6 / span 2;" viewBox="0 0 40 84"><defs><marker id="flow-head-b" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 .5 5.5 3 1 5.5" fill="none" stroke="currentColor"/></marker></defs><path d="M0 18 30 42M0 66 30 42" fill="none" stroke="currentColor"/><path d="M30 42H39.5" fill="none" stroke="currentColor" marker-end="url(#flow-head-b)"/></svg>
+            <span class="flow-step" style="grid-area: 4 / 7 / span 2;">Book a first session</span>
+            <span class="flow-arrow" style="grid-area: 4 / 8 / span 2;"></span>
+            <span class="flow-step" style="grid-area: 4 / 9 / span 2;">First session</span>
+        </div>
+        <div class="flows flows--compact" role="img" aria-label="Before: intake, auto-match, book a first session, first session. With this project: intake, auto-match, read reviews, book a first session, first session. Or: intake, choose your provider, read reviews, book a first session, first session.">
+            <p class="flow-label">Before</p>
+            <div class="flow"><span class="flow-step">Intake</span><span class="flow-arrow"></span><span class="flow-step">Auto-match</span><span class="flow-arrow"></span><span class="flow-step">Book a first session</span><span class="flow-arrow"></span><span class="flow-step">First session</span></div>
+            <p class="flow-label flow-label--new">With this project</p>
+            <div class="flow"><span class="flow-step">Intake</span><span class="flow-arrow"></span><span class="flow-step">Auto-match</span><span class="flow-arrow"></span><span class="flow-step flow-step--focus">Read reviews</span><span class="flow-arrow"></span><span class="flow-step">Book a first session</span><span class="flow-arrow"></span><span class="flow-step">First session</span></div>
+            <p class="flow-label flow-label--or">or</p>
+            <div class="flow"><span class="flow-step">Intake</span><span class="flow-arrow"></span><span class="flow-step flow-step--new">Choose your provider</span><span class="flow-arrow"></span><span class="flow-step flow-step--focus">Read reviews</span><span class="flow-arrow"></span><span class="flow-step">Book a first session</span><span class="flow-arrow"></span><span class="flow-step">First session</span></div>
+        </div>
 
         <div class="ps">
             <div>
                 <p class="card-label">Problem</p>
-                <p><span class="big">40%</span> of members who were matched automatically during onboarding didn’t make it to a first session, although that was the matching method that performed best.</p>
+                <p><span class="big">60%</span> of auto-matched members never made it to a first session. Talkspace’s data showed it was the biggest drop-off in the member journey.</p>
             </div>
             <div>
                 <p class="card-label">Solution</p>
-                <p>Show members what clients say about each provider, so they can choose with confidence and more of them make it to a first session.</p>
+                <p>If members can read reviews in the Choose your provider step, they’ll get a better sense of what to expect from a first session, and more of them will show up to it.</p>
+                <p class="ps-note">Data shows that members who switched to a provider they picked made it to a first session 73–76% of the time.</p>
             </div>
         </div>
 
-        <!-- The project in two parts, said up front -->
-        <div class="parts">
-            <a class="parts-item" href="#shipped">
-                <p class="parts-num">Part 1 · The MVP</p>
-                <p class="parts-what">A link to client reviews on every provider card</p>
-                <p class="parts-status">In development</p>
-            </a>
-            <a class="parts-item" href="#beyond">
-                <p class="parts-num">Part 2 · After the handoff</p>
-                <p class="parts-what">A card that works for providers with few or no reviews</p>
-                <p class="parts-status">Tested with 9 people</p>
-            </a>
+        <!-- The project's two parts, said once and quietly -->
+        <p class="parts-line"><a href="#decision">Part 1 · The design decision</a>, in development <span aria-hidden="true">·</span> <a href="#beyond">Part 2 · After the handoff</a>, tested with 9 people</p>
+    </section>
+</div>
+
+<!-- ═══ BEFORE ═══ -->
+<div class="col">
+    <section id="before" class="chapter part">
+        <p class="eyebrow">Before</p>
+        <h2>The old card had no reviews</h2>
+        <p class="body">Every card listed specialties, a bio, credentials and open times. None of it said what a session would be like.</p>
+        <!-- The card as it was, with a label on each part (label heights match the parts in the 686 × 952 image) -->
+        <figure class="visual anno">
+            <img src="talkspace/card-before-bio.png" alt="Maya's provider card before the project: photo, specialty tags, a bio cut off at Read more, credentials, and available times. No reviews." loading="lazy">
+            <ul class="anno-labels" aria-hidden="true">
+                <li style="--y: 16.8%;">Profile photo</li>
+                <li style="--y: 33.4%;">Specialty tags</li>
+                <li style="--y: 44.1%;">Bio</li>
+                <li style="--y: 62%;">Credentials</li>
+                <li style="--y: 82.5%;">Available times</li>
+            </ul>
+        </figure>
+    </section>
+</div>
+
+<!-- ═══ EXPLORATION ═══ -->
+<div class="col">
+    <section id="exploration" class="chapter">
+        <p class="eyebrow">Exploration</p>
+        <h2>I tried three ways to show reviews on the card</h2>
+        <p class="body">I tested them with <strong>18 people over three rounds</strong>. All 18 said reviews strongly influenced who they’d choose, and the AI summary got the best reaction.</p>
+        <div class="visual explore-grid">
+            <div class="explore-col">
+                <div class="explore-shot"><img src="talkspace/explore-a-card.png" alt="Provider card with a one-sentence AI summary of reviews highlighted" loading="lazy"></div>
+                <h3>AI summary <span class="badge">Best reaction</span></h3>
+                <p>One sentence summarizing reviews.</p>
+            </div>
+            <div class="explore-col">
+                <div class="explore-shot"><img src="talkspace/explore-b-card.png" alt="Provider card with one full standout review highlighted" loading="lazy"></div>
+                <h3>Review preview</h3>
+                <p>One full standout review.</p>
+            </div>
+            <div class="explore-col">
+                <div class="explore-shot"><img src="talkspace/explore-c-card.png" alt="Provider card with short pieces of several reviews highlighted" loading="lazy"></div>
+                <h3>Review snippets</h3>
+                <p>Several short pieces of reviews.</p>
+            </div>
         </div>
     </section>
 </div>
 
-<!-- ═══ RESEARCH ═══ -->
+<!-- ═══ THE CONSTRAINT ═══ -->
 <div class="col">
-    <section id="research" class="chapter part">
-        <p class="eyebrow">Research</p>
-        <h2>Reviews mattered to members, but only 8% of providers had enough of them</h2>
-        <p class="body">Among members who switched to a provider they picked, 73–76% completed a first session. People who go out of their way to switch may already be more likely to show up, but it made me look at what members needed to make that choice. Every card listed specialties, experience, a degree and open times. None of it said what a session would be like, so I tested ways to show reviews with <strong>18 people over three rounds</strong>. All 18 said reviews strongly influenced who they’d choose.</p>
-        <div class="visual range" role="group" aria-label="Auto-matched members: 31 to 60 percent completed a first session. Members who picked their own provider: 73 to 76 percent.">
-            <div class="range-row" aria-hidden="true">
-                <p class="range-name">Auto-matched<span class="range-num">31–60%</span></p>
-                <div class="range-track"><span class="range-band" style="--from: 31; --to: 60;"></span></div>
-            </div>
-            <div class="range-row" aria-hidden="true">
-                <p class="range-name">Picked their own<span class="range-num">73–76%</span></p>
-                <div class="range-track"><span class="range-band range-band--picked" style="--from: 73; --to: 76;"></span></div>
-            </div>
-            <div class="range-row range-axis" aria-hidden="true">
-                <span></span>
-                <div class="range-ticks"><span style="--at: 0;">0%</span><span style="--at: 25;">25%</span><span style="--at: 50;">50%</span><span style="--at: 75;">75%</span><span style="--at: 100;">100%</span></div>
-            </div>
-        </div>
-        <p class="caption">Share of members who completed a first session, by matching method. Source: Talkspace data team, July 2026.</p>
-
-        <p class="body research-turn">Then our PM found that only 8% of providers had enough reviews to fill the card. Most, 65%, had just one, and many reviews were blank or as short as “Aaron IS GREAT.” <strong>I needed a design that worked whether someone had 15 reviews or none.</strong></p>
+    <section id="constraint" class="chapter">
+        <p class="eyebrow">The constraint</p>
+        <h2>Then our PM found that only 8% of providers had enough reviews to fill the card.</h2>
         <div class="visual range range--wide" role="group" aria-label="Of 1,461 providers: 65% had just one review, 27% had more than one but fewer than 3 meaningful reviews, and 8% had 3 or more meaningful written reviews">
             <div class="range-row" aria-hidden="true">
                 <p class="range-name">Just one review<span class="range-num">65%</span></p>
@@ -529,12 +590,12 @@
     </section>
 </div>
 
-<!-- ═══ PART 1 · THE MVP ═══ -->
+<!-- ═══ PART 1 · THE DESIGN DECISION ═══ -->
 <div class="col">
-    <section id="shipped" class="chapter part">
-        <p class="eyebrow">Part 1 · The MVP</p>
-        <h2>We started with a link to the full reviews page</h2>
-        <p class="body">Our PM and I put a <strong>Client Testimonials</strong> link in the same spot on every card for providers with reviews. Members could still read what clients wrote, and providers with only one or two reviews wouldn’t look any different from those with 15. It meant one more tap, but it worked with the data we already had.</p>
+    <section id="decision" class="chapter part">
+        <p class="eyebrow">Part 1 · The design decision</p>
+        <h2>We put a link to each provider’s reviews on the card</h2>
+        <p class="body">We put a <strong>Client Testimonials</strong> link under each provider’s name, which opens their reviews. It kept providers with few or no reviews from looking worse than providers with many.</p>
         <p class="body">I led a design review with PMs, engineers, and data researchers. Together we changed the label from <strong>Read 15 reviews</strong> to <strong>Client Testimonials</strong> so it wouldn’t show a review count, and hid the link for providers with no reviews.</p>
         <div class="visual relabel" role="group" aria-label="Link label changed from Read 15 reviews to Client Testimonials">
             <p class="flow-label">Link label</p>
@@ -543,11 +604,6 @@
             <span class="relabel-new" aria-hidden="true">Client Testimonials &rsaquo;</span>
         </div>
         <div class="visual phones">
-            <figure class="phone phone--before">
-                <img src="talkspace/shipped-list-before.png" alt="Choose your provider screen before: provider cards with names and no link to reviews" loading="lazy">
-                <figcaption><strong>Before</strong>Members couldn’t read any reviews.</figcaption>
-            </figure>
-            <span class="flow-arrow phone-arrow" aria-hidden="true"></span>
             <figure class="phone phone--linked">
                 <!-- From the end of Maya's Client Testimonials link to the page it opens (link sits at 474 × 515 in the 790px-wide screenshot) -->
                 <svg class="link-arrow" viewBox="0 0 132 88" aria-hidden="true"><path d="M2 83 C 62 83, 64 6, 126 6"/><path d="M120 1.5 L126.5 6 L120 10.5"/></svg>
@@ -581,7 +637,7 @@
             <figure class="block-col">
                 <figcaption class="level-label">3+ relevant reviews</figcaption>
                 <video class="block-loop" src="talkspace/block-rich.mp4" poster="talkspace/block-rich-poster.png" muted playsinline preload="none" aria-label="Lisa's card. A tap on Read reviews from clients like you opens her reviews page: the same summary at the top, then reviews tagged Came in with anxiety. Then back to her card."></video>
-                <p class="level-caption">An AI summary of what those clients said. Her page lists reviews about the member’s concern first.</p>
+                <p class="level-caption">An AI summary of what those members said. Her page lists reviews about the member’s concern first.</p>
             </figure>
             <figure class="block-col">
                 <figcaption class="level-label">A few reviews</figcaption>
@@ -609,7 +665,7 @@
                 <span class="mark" style="--x: 7.4%; --y: 36.6%; --w: 79.8%; --h: 7%;" aria-hidden="true"></span>
             </figure>
         </div>
-        <p class="caption">John doesn’t list anxiety as a specialty, but his green block summarizes clients who came in with it.</p>
+        <p class="caption">John doesn’t list anxiety as a specialty, but his green block summarizes members who came in with it.</p>
     </section>
 </div>
 
@@ -620,7 +676,7 @@
     <section id="results" class="chapter part">
         <p class="eyebrow">Testing</p>
         <h2>Sam had no reviews. Four people said they’d book him.</h2>
-        <p class="body">I tested the redesign with nine people in October, four of them in UX, with no comparison group. Each person picked a therapist from five cards, then told me what they noticed and why they chose that person.</p>
+        <p class="body">I tested the redesign with nine people in October, four of them in UX, with no comparison group. Each person picked a provider from five cards, then told me what they noticed and why they chose that person.</p>
 
         <div class="visual result-group">
             <p class="flow-label">What worked</p>
@@ -654,7 +710,7 @@
             <div class="result-feature">
                 <figure class="marked">
                     <div class="mark-frame">
-                    <img src="talkspace/card-jane.png" alt="Jane's card from the test. The client count, 200+, and the View available times button are outlined and numbered 1 and 2" loading="lazy">
+                    <img src="talkspace/card-jane.png" alt="Jane's card from the test. The 200+ count and the View available times button are outlined and numbered 1 and 2" loading="lazy">
                     <span class="mark" style="--x: 57.6%; --y: 73.7%; --w: 16%; --h: 6%;" aria-hidden="true"><span>2</span></span>
                     <span class="mark" style="--x: 7.5%; --y: 84.3%; --w: 84.5%; --h: 11.6%;" aria-hidden="true"><span>1</span></span>
                     </div>
@@ -669,13 +725,13 @@
                     <div class="result">
                         <p class="finding-num">5 of 9</p>
                         <span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span>
-                        <p class="finding-title">chose Jane, who had seen the most clients</p>
-                        <p class="change"><span class="change-num">2</span><strong>Remove the client count.</strong> People read “200+ clients” as popularity, which a new provider can’t match. I’ll also mix newer providers into the list, so last place doesn’t read as a ranking.</p>
+                        <p class="finding-title">chose Jane, who had worked with the most members</p>
+                        <p class="change"><span class="change-num">2</span><strong>Remove the 200+ count.</strong> People read “200+ clients” as popularity, which a new provider can’t match. I’ll also mix newer providers into the list, so last place doesn’t read as a ranking.</p>
                     </div>
                     <div class="result">
                         <p class="finding-num">2 of 9</p>
                         <span class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                        <p class="finding-title">thought Sam’s own words were a client review</p>
+                        <p class="finding-title">thought Sam’s own words were a member’s review</p>
                         <p class="change"><strong>Drop the quotation marks</strong> around a provider’s own words, which made them look like a testimonial.</p>
                     </div>
                 </div>
