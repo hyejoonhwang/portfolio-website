@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Effit, a gym queue app — Summer</title>
+    <meta name="description" content="A gym app that holds your place in line for a machine, so you can keep training while you wait.">
+    <meta property="og:title" content="Effit">
+    <meta property="og:image" content="/effit/case/hero-poster.jpg">
+    <!-- Same opening, type, label and ending system as talkspace.html (Nov 2026); only the middle is Effit's own.
+         Every phone image and loop is recorded from effit/prototype.html by _source/effit/record.mjs. -->
+    <link rel="stylesheet" href="shared.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Manrope:wght@400;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Effit's Golden Hour tokens (Figma "portfoliio" > fairfit 3 > Foundations) */
+            --ink: #141414;             /* black = yours */
+            --sun: #FFC83D;
+            --apricot: #FF8A3D;         /* good news; text only on black */
+            --warm: linear-gradient(90deg, var(--sun) 0%, var(--apricot) 100%);
+            --warm-tall: linear-gradient(180deg, #FFFFFF 0%, var(--sun) 55%, var(--apricot) 100%);
+            --accent: var(--ink);
+            --accent-soft: var(--sun);
+            --text: #2A292D;
+            --text-secondary: #5C5C68;
+            --text-muted: #8F929D;
+            --line: #EBEBEB;
+            --surface: #FFFFFF;
+
+            /* One spacing scale, by role (guide §8) */
+            --s-label: 12px; --s-body: 16px; --s-block: 48px; --s-chapter: 96px; --s-part: 160px;
+            --t-label: 12px; --t-small: 14px; --t-body: 16px; --t-title: 36px; --t-hero: 48px;
+            --display: 'Crimson Pro', Georgia, serif;
+            --phone-r: 26px;            /* phone screen corners at 240px wide */
+        }
+        @media (max-width: 760px) {
+            :root { --s-block: 32px; --s-chapter: 64px; --s-part: 96px; --t-title: 28px; --t-hero: 32px; }
+        }
+        h1, h2, h3 { text-wrap: balance; }
+        p { text-wrap: pretty; }
+        .main-content, .main-content *, .sidebar, .sidebar * { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        .main-content :is(h2, .hero h1, .meta-label, .ps p:not(.card-label), .parts-what, .end-list h3, .next-project span:last-child) { font-family: var(--display); }
+
+        /* ═══ SIDE NAV ═══ */
+        .sidebar { position: fixed; top: 0; left: 0; width: 180px; height: 100vh; padding: 120px 16px 40px 28px; z-index: 90; }
+        .sidebar-title { font-size: 15px; font-weight: 500; color: var(--text-muted); margin-bottom: var(--s-label); }
+        .sidebar-link { display: block; padding: 6px 0; font-size: var(--t-small); color: var(--text-muted); text-decoration: none; }
+        .sidebar-link:hover { color: var(--text); }
+        .sidebar-link.active { color: var(--accent); font-weight: 600; }
+        .sidebar-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ═══ LAYOUT ═══ */
+        .main-content { margin-left: 180px; }
+        .col { max-width: 1000px; margin: 0 auto; padding: 0 40px; }
+        .chapter { padding-top: var(--s-part); scroll-margin-top: 80px; }
+
+        /* ═══ TYPE ═══ */
+        .eyebrow, .card-label { display: table; padding: 3px 8px; margin-bottom: 14px; background: var(--accent-soft); color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+        h2 { font-size: var(--t-title); font-weight: 300; line-height: 1.09; letter-spacing: -0.05em; color: var(--text); margin-bottom: 20px; max-width: 760px; }
+        .body { font-size: var(--t-body); line-height: 1.6; letter-spacing: -0.02em; color: var(--text-secondary); max-width: 680px; }
+        .body + .body { margin-top: var(--s-body); }
+        .body strong { color: var(--text); font-weight: 600; }
+        .caption { font-size: var(--t-small); line-height: 1.5; color: var(--text-muted); margin-top: var(--s-label); }
+
+        /* ═══ HERO: the three tabs on the warm gradient, the queue flow playing in the middle ═══ */
+        .hero-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 4%; margin-top: 24px; padding: 32px 24px 0; height: min(560px, calc(100svh - 300px)); min-height: 380px; background: var(--warm); overflow: hidden; }
+        /* Phones rise from the bottom edge, cropped there, so they read as screens in a hand rather than floating cards */
+        .hero-stage > * { display: block; flex: none; width: auto; object-fit: cover; object-position: top; border-radius: var(--phone-r) var(--phone-r) 0 0; background: var(--surface); }
+        .hero-main { height: 100%; aspect-ratio: 520 / 1126; box-shadow: 0 12px 40px rgba(20, 20, 20, 0.18); }
+        .hero-side { height: 78%; aspect-ratio: 480 / 1038; }
+        .hero { padding: 32px 0 0; }
+        .hero h1 { font-weight: 400; font-size: var(--t-hero); line-height: 1.09; letter-spacing: -0.05em; color: var(--text); margin-bottom: var(--s-label); }
+        .hero-sub { font-size: 17px; line-height: 1.5; letter-spacing: -0.02em; color: var(--text-secondary); max-width: none; }   /* one line on desktop */
+
+        /* ═══ META + BRIEF ═══ */
+        .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 var(--s-block); padding: 0 0 var(--s-body); border-bottom: 1px solid var(--line); }
+        .meta-label { font-weight: 300; font-size: 20px; letter-spacing: -0.05em; color: var(--text); margin-bottom: 4px; }
+        .meta-value { font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+        .summary { font-size: 20px; line-height: 1.55; letter-spacing: -0.02em; color: var(--text); max-width: 760px; }
+        .ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: var(--s-chapter); padding-top: 24px; border-top: 1px solid var(--line); }
+        .ps p:not(.card-label) { font-weight: 300; font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); }
+        /* The project in three steps: designed, tested, iterated */
+        .parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: var(--s-block); }
+        .parts-item { padding: 24px; background: #F4F4F4; }
+        .parts-item--now { background: var(--warm); }
+        .parts-num { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+        .parts-what { font-weight: 300; font-size: 26px; line-height: 1.15; letter-spacing: -0.035em; margin-bottom: 12px; color: var(--text); }
+        .parts-status { font-size: 14px; color: var(--text); }
+
+        /* ═══ PHONE ROWS: 240px screens, rounded, one hairline ═══ */
+        .visual { margin-top: var(--s-block); }
+        .phones { display: flex; justify-content: center; gap: 40px; }
+        .phone { margin: 0; width: 240px; }
+        .phone img, .phone video { width: 100%; height: auto; aspect-ratio: 480 / 1038; object-fit: cover; object-position: top; display: block; border-radius: var(--phone-r); box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+        .phone figcaption { margin-top: var(--s-label); font-size: var(--t-small); line-height: 1.45; color: var(--text-secondary); }
+        .phone figcaption strong { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+
+        /* Brand: logo and type in Effit's own font, then what each color means */
+        .brand-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+        .brand-card { display: flex; flex-direction: column; align-items: flex-start; padding: 28px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+        .brand-logo { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; }
+        .main-content .brand-word, .main-content .brand-type span { font-family: 'Manrope', sans-serif; color: var(--ink); }
+        .brand-word { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; }
+        .spec-num { font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+        .spec-title { margin-top: 12px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+        .main-content .brand-type .spec-body { font-size: 15px; font-weight: 400; color: #5C5C5C; }
+        .brand-note { flex-basis: 100%; margin-top: 20px; font-size: var(--t-small); line-height: 1.45; color: var(--text-secondary); }
+        /* Brand: what each color means, small */
+        .swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 760px; }
+        .swatch i { display: block; height: 56px; margin-bottom: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+        .swatch strong { display: block; font-size: 14px; font-weight: 600; color: var(--text); }
+        .swatch span { font-size: var(--t-small); line-height: 1.45; color: var(--text-secondary); }
+
+        /* Research: findings as two columns, then the diagrams at column width */
+        .findings-table { max-width: 860px; border-bottom: 1px solid var(--line); }
+        .finding-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; padding: 14px 0; border-top: 1px solid var(--line); }
+        .finding-row p { font-size: 15px; line-height: 1.5; color: var(--text); }
+        .finding-row p + p { color: var(--text-secondary); }
+        .finding-head { border-top-color: var(--text); }
+        .finding-head p, .finding-head p + p { font-size: 14px; font-weight: 600; color: var(--text); }
+        .research-turn { margin-top: var(--s-chapter) !important; }
+        .diagram { margin: var(--s-block) 0 0; }
+        .diagram img { width: 100%; height: auto; display: block; box-shadow: 0 0 0 1px var(--line); }
+        .diagram a { color: inherit; }
+        .diagram figcaption a { text-decoration: underline; text-underline-offset: 3px; }
+        /* Where it stands */
+        .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: var(--s-block); padding: 0 20px; font-size: 14px; font-weight: 500; text-decoration: none; background: var(--ink); color: var(--surface); }
+        .btn:hover { background: #424242; }
+        .btn:focus-visible { outline: 2px solid var(--apricot); outline-offset: 2px; }
+
+        /* End */
+        .end-list { margin-top: var(--s-block); border-top: 1px solid var(--line); }
+        .end-list > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: var(--s-body) 0; border-bottom: 1px solid var(--line); }
+        .end-list .meta-label { margin: 2px 0 0; }
+        .end-list p:not(.meta-label) { font-size: 16px; line-height: 1.6; color: var(--text); }
+        .end-list h3 { font-weight: 300; font-size: 22px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); margin-bottom: 6px; }
+        .end-list .lesson + .lesson { margin-top: 24px; }
+        .next-project { display: block; margin-top: var(--s-chapter); padding: 32px 0 80px; border-top: 1px solid var(--line); text-decoration: none; }
+        .next-project .eyebrow { background: #F4F4F4; color: var(--text-muted); }
+        .next-project span:last-child { font-weight: 300; font-size: var(--t-title); letter-spacing: -0.05em; color: var(--text); }
+        .next-project:hover span:last-child { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 1024px) { .sidebar { display: none; } .main-content { margin-left: 0; } }
+        @media (max-width: 760px) {
+            .col { padding: 0 16px; }
+            .hero-stage { height: 420px; min-height: 0; padding: 24px 16px 0; }
+            .hero-side { display: none; }
+            .summary { font-size: var(--t-body); }
+            .meta { grid-template-columns: 1fr 1fr; }
+            .ps, .parts { grid-template-columns: 1fr; gap: 24px; }
+            .phones { flex-wrap: wrap; gap: 24px 16px; }
+            .phone { width: calc(50% - 8px); max-width: 240px; }
+            .swatches { grid-template-columns: 1fr 1fr; }
+            .brand-board { grid-template-columns: 1fr; }
+            .end-list > div { grid-template-columns: 1fr; gap: 4px; }
+            .finding-row { grid-template-columns: 1fr; gap: 4px; }
+            .finding-head { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="case">
+
+<nav>
+    <a href="/" class="logo"><img src="images/summer-logo.svg" alt="Summer" class="logo-img"></a>
+    <div class="nav-links">
+        <a href="/"><span class="cutout">work</span></a>
+        <a href="/play.html"><span class="cutout">play</span></a>
+        <a href="/about.html"><span class="cutout">about</span></a>
+    </div>
+    <button class="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<div class="mobile-nav">
+    <a href="/"><span class="cutout">work</span></a>
+    <a href="/play.html"><span class="cutout">play</span></a>
+    <a href="/about.html"><span class="cutout">about</span></a>
+</div>
+
+<aside class="sidebar" aria-label="On this page">
+    <p class="sidebar-title">On this page</p>
+    <a href="#overview" class="sidebar-link active">Overview</a>
+    <a href="#research" class="sidebar-link">Research</a>
+    <a href="#queue" class="sidebar-link">Queue</a>
+    <a href="#waiting" class="sidebar-link">Waiting</a>
+    <a href="#routine" class="sidebar-link">Routine</a>
+    <a href="#machines" class="sidebar-link">Machines</a>
+    <a href="#brand" class="sidebar-link">Brand</a>
+    <a href="#learned" class="sidebar-link">Learnings</a>
+</aside>
+
+<main class="main-content">
+
+<!-- ═══ FIRST SCREEN: the three tabs, the queue flow playing in the middle ═══ -->
+<div class="col" id="overview">
+    <div class="hero-stage">
+        <img class="hero-side" src="effit/case/routine-list.webp" alt="Routine tab: an Effit pick for the shortest waits, then saved routines" width="480" height="1038">
+        <video class="hero-main lazy-video" data-src="effit/case/hero.mp4" poster="effit/case/hero-poster.jpg" width="520" height="1126" muted loop playsinline preload="none" aria-label="Effit prototype: on Home, T-Bar Row shows a 25 minute wait. Join queue makes you number 4. On the set screen the queue card counts down to number 1 while you train, a heads-up says T-Bar Row in about 1 minute, you tag in at the machine, and a ring closes around it: your turn."></video>
+        <img class="hero-side" src="effit/case/machines-list.webp" alt="Machines tab: every machine grouped by floor, with live waits" width="480" height="1038">
+    </div>
+    <header class="hero">
+        <h1>Effit</h1>
+        <p class="hero-sub">A gym app that holds your place in line for a machine, so you can keep training while you wait.</p>
+    </header>
+</div>
+
+<!-- ═══ META + THE BRIEF ═══ -->
+<div class="col">
+    <section style="padding-top: var(--s-block);" aria-label="Overview">
+        <div class="meta">
+            <div><p class="meta-label">Role</p><p class="meta-value">Product designer</p></div>
+            <div><p class="meta-label">Timeline</p><p class="meta-value">July – December 2025</p></div>
+            <div><p class="meta-label">Team</p><p class="meta-value">Me, Sea, Jihyun</p></div>
+            <div><p class="meta-label">Tools</p><p class="meta-value">Figma, Claude Code</p></div>
+        </div>
+        <p class="card-label">The Brief</p>
+        <p class="summary">Effit is a gym app that keeps a fair line for every machine. Sea, Jihyun and I designed it from July to December 2025. We tested our first design with three people. The queue worked best, but people had trouble finding it. So we rebuilt the app around the queue, with a new brand, a design system and a working prototype.</p>
+
+        <div class="ps">
+            <div>
+                <p class="card-label">Problem</p>
+                <p>Gyms have no way to line up for a machine. To get your turn, you hover next to it or ask the person using it, which feels awkward. If you do neither, someone else takes it first.</p>
+            </div>
+            <div>
+                <p class="card-label">Solution</p>
+                <p>A line for every machine that everyone can see. You join from your phone and keep training, and Effit tells you when it’s your turn, so you don’t have to hover or ask.</p>
+            </div>
+        </div>
+
+        <div class="parts">
+            <div class="parts-item">
+                <p class="parts-num">1 · Designed</p>
+                <p class="parts-what">A queue, routines and a workout mode</p>
+            </div>
+            <div class="parts-item">
+                <p class="parts-num">2 · Tested</p>
+                <p class="parts-what">With 3 people</p>
+            </div>
+            <div class="parts-item parts-item--now">
+                <p class="parts-num">3 · Iterated</p>
+                <p class="parts-what">Rebuilt around the queue</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ RESEARCH: what testing showed, then how we mapped the app ═══ -->
+<!-- Findings: DESIGN_BRIEF.md "What the Redesign Must Fix" (from user testing). Remote tests, 3 people. No per-finding counts. -->
+<div class="col">
+    <section id="research" class="chapter">
+        <p class="eyebrow">Research</p>
+        <h2>Three people tested our first design, and five findings shaped the rest</h2>
+        <p class="body">We ran remote usability tests on our first design with three people.</p>
+        <div class="visual findings-table" role="table" aria-label="What testing showed, and what we changed">
+            <div class="finding-row finding-head" role="row"><p>What testing showed</p><p>What we changed</p></div>
+            <div class="finding-row"><p>People looked for the queue on the machine, not in a separate screen</p><p>Join queue lives on the machine page</p></div>
+            <div class="finding-row"><p>The routine felt locked in place</p><p>Free-first order, Line up, and a Shortest wait switch</p></div>
+            <div class="finding-row"><p>Buttons disappeared on the dark workout screens</p><p>Golden Hour: white screens, a warm gradient for workouts</p></div>
+            <div class="finding-row"><p>Set complete and End workout got mixed up</p><p>Different labels, weights and positions</p></div>
+            <div class="finding-row"><p>Too many phone taps per set</p><p>The queue and the heads-up move without a tap</p></div>
+        </div>
+        <p class="body research-turn">Then we mapped the app as three tabs and a workout mode, and traced one queue from start to finish in a service blueprint, with the rules behind each step.</p>
+        <figure class="visual diagram">
+            <a href="effit/case/sitemap.webp" target="_blank" rel="noopener"><img src="effit/case/sitemap.webp" alt="Sitemap: Home, Routine and Machines tabs, a workout mode with no tab bar, and sheets and toasts that rise over any screen, each with its screens listed" loading="lazy" width="1558" height="1055"></a>
+            <figcaption class="caption">Sitemap: three tabs, a workout mode, and the sheets that rise over any screen. <a href="effit/case/sitemap.webp" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+        <figure class="visual diagram">
+            <img src="effit/case/blueprint-crop.webp" alt="Service blueprint, stages 3 to 5: Join the queue, Keep training, Heads-up. For each: the screens, what the user does, what Effit shows, what the system does, the support systems, the rules, and what happens when it doesn't go to plan" loading="lazy" width="1413" height="1522">
+            <figcaption class="caption">Service blueprint, stages 3 to 5 of 9: what you do, what Effit shows, and what the system does behind it.</figcaption>
+        </figure>
+    </section>
+</div>
+
+<!-- ═══ 1 · QUEUE ═══ -->
+<div class="col">
+    <section id="queue" class="chapter">
+        <p class="eyebrow">Queue</p>
+        <h2>See every machine’s wait, then hold your spot in one tap</h2>
+        <p class="body">Home shows how busy the gym is and the wait for every machine, longest first. Tap a machine to see its wait in minutes, who’s ahead of you, and how long the current person has left on their set. Join queue holds your spot, and your queue pins to the top of Home until it’s your turn.</p>
+        <div class="visual phones">
+            <figure class="phone">
+                <img src="effit/case/queue-home.webp" alt="Home: how busy the gym is, then live waits sorted by longest wait" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Home</strong>Live waits, longest first.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="effit/case/queue-detail.webp" alt="T-Bar Row: about 25 minutes, 3 waiting, the current user's set timer, and Join queue" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Machine</strong>Shows the wait in minutes and a Join button.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="effit/case/queue-joined.webp" alt="After joining: number 4, about 25 minutes, and You at the end of the queue in black" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Joined</strong>Your spot becomes the biggest thing on the page.</figcaption>
+            </figure>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 2 · WAITING ═══ -->
+<div class="col">
+    <section id="waiting" class="chapter">
+        <p class="eyebrow">Waiting</p>
+        <h2>Waiting time became training time</h2>
+        <p class="body">Your queue card rides along on the set screen and moves without a tap. About a minute before your turn, a heads-up rises over your set without dimming it, because you might be mid-rep. We wrote the rules before the screens: two queues at most, no answer keeps your spot, and ending a workout leaves your queues. We stopped at two because holding a third spot is hoarding, even though it means frequent gym-goers can’t line up for everything at once.</p>
+        <div class="visual phones">
+            <figure class="phone">
+                <img src="effit/case/wait-set.webp" alt="Set screen on the warm gradient: set 3 of 4 on Shoulder Press, with the T-Bar Row queue card at number 2" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Keep training</strong>The queue card moves while you do your sets.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="effit/case/wait-headsup.webp" alt="Heads-up sheet over the set screen: T-Bar Row in about 1 minute, head over and tag the machine" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Heads-up</strong>Shows about a minute before your turn, without dimming the set screen.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="effit/case/wait-tag.webp" alt="Your turn: tag here, with the machine held for you for 24 more seconds" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Your turn</strong>Tag the machine. It’s held for 30 seconds.</figcaption>
+            </figure>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 3 · ROUTINE ═══ -->
+<div class="col">
+    <section id="routine" class="chapter">
+        <p class="eyebrow">Routine</p>
+        <h2>Your routine skips the line, then lines you up</h2>
+        <p class="body">Each routine lists your exercises with their live waits. The first free machine is marked Up next, so you can start right away, and each busy one gets a Line up button that holds your place in one tap. Start workout opens the free machine while your queue moves in the background. If you’d rather go by wait time, you can switch the list to Shortest wait.</p>
+        <div class="visual phones">
+            <figure class="phone">
+                <img src="effit/case/routine-detail.webp" alt="Back + shoulder routine in your order: three busy machines with Line up, and Seated Cable Row marked Up next because it's free" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Your order</strong>Busy machines get Line up. The first free one is up next.</figcaption>
+            </figure>
+            <figure class="phone">
+                <video class="lazy-video" data-src="effit/case/routine.mp4" poster="effit/case/routine-poster.jpg" width="520" height="1126" muted loop playsinline preload="none" aria-label="Routines list, then Back + shoulder. Line up on T-Bar Row turns its row black with number 4. Start workout opens the set screen on Seated Cable Row, with the T-Bar Row queue card at the bottom."></video>
+                <figcaption><strong>Line up, then start</strong>One tap holds your place. Start opens the free machine.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="effit/case/routine-next.webp" alt="Set screen mid-routine with no queue: a card at the bottom says Next, about 25 minute wait, T-Bar Row, with a Line up button" loading="lazy" width="480" height="1038">
+                <figcaption><strong>Mid-workout</strong>If you’re not in a queue, a card offers to line you up for the next busy exercise.</figcaption>
+            </figure>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ MACHINES (scope strip) ═══ -->
+<div class="col">
+    <section id="machines" class="chapter">
+        <p class="eyebrow">Machines</p>
+        <h2>The third tab is a catalog of every machine</h2>
+        <p class="body">It lists every machine by floor. Each machine page shows when it’s usually quiet, how to use it, and how to report a problem.</p>
+        <div class="visual phones">
+            <figure class="phone"><img src="effit/case/machines-list.webp" alt="Machines tab: search, filters, and machines grouped by floor with live waits" loading="lazy" width="480" height="1038"></figure>
+            <figure class="phone"><img src="effit/case/machines-more.webp" alt="Machine page scrolled: a usually-quiet-at chart by hour with now highlighted, how to use in three steps, and something wrong with this machine" loading="lazy" width="480" height="1038"></figure>
+            <figure class="phone"><img src="effit/case/machines-report.webp" alt="Report a problem sheet: reasons as chips, an optional note, and Send report" loading="lazy" width="480" height="1038"></figure>
+        </div>
+        <p class="caption">The busy-by-hour chart uses made-up data in the prototype.</p>
+    </section>
+</div>
+
+<!-- ═══ 4 · BRAND (before / after) ═══ -->
+<div class="col">
+    <section id="brand" class="chapter">
+        <p class="eyebrow">Brand</p>
+        <h2>Warm color means you’re working out</h2>
+        <p class="body">We called the brand Golden Hour. Most screens are white, and a warm gradient from sun yellow to apricot appears on workout screens and on good news, like how busy the gym is right now. Black always marks something that’s yours, such as your queue row or your spot in line, and Apricot means good news, like a free machine. Everything is set in Manrope, with big, heavy numbers for waits and sets so you can read them mid-set.</p>
+        <div class="visual brand-board">
+            <div class="brand-card brand-logo">
+                <svg width="56" height="56" viewBox="0 0 30 30" role="img" aria-label="Effit logo: a ring with a gap at the top and an apricot dot in the gap"><circle cx="15" cy="15" r="11" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-dasharray="55.7 100" transform="rotate(-55 15 15)"/><circle cx="15" cy="4" r="3.2" fill="var(--apricot)"/></svg>
+                <span class="brand-word">Effit</span>
+                <p class="brand-note">A queue ring with a gap at the top. The dot in the gap is you, next in line.</p>
+            </div>
+            <div class="brand-card brand-type" aria-label="Type specimen in Manrope">
+                <span class="spec-num">#4</span>
+                <span class="spec-title">T-Bar Row</span>
+                <span class="spec-body">~25 min · 3 waiting</span>
+                <p class="brand-note">Manrope throughout: ExtraBold for numbers, Bold for names, Regular for detail.</p>
+            </div>
+        </div>
+        <div class="visual swatches">
+            <div class="swatch"><i style="background: var(--surface);"></i><strong>White</strong><span>Every screen outside a workout</span></div>
+            <div class="swatch"><i style="background: var(--ink);"></i><strong>Black</strong><span>Yours: your queue rows and spot</span></div>
+            <div class="swatch"><i style="background: var(--warm-tall);"></i><strong>Warm gradient</strong><span>Workout screens and good news</span></div>
+            <div class="swatch"><i style="background: var(--apricot);"></i><strong>Apricot</strong><span>Good news: free machines, progress</span></div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ WHERE IT STANDS + END ═══ -->
+<div class="col">
+    <section id="learned" class="chapter">
+        <p class="eyebrow">Where it stands</p>
+        <h2>A working prototype, not yet tested</h2>
+        <p class="body">We tested our first design with three people and changed it based on what we saw. The changes haven’t been tested yet. The prototype runs the queue, Routine and Machines flows on made-up wait data.</p>
+        <a class="btn" href="/effit/prototype.html" target="_blank" rel="noopener">Try the prototype &rarr;</a>
+        <div class="end-list">
+            <div><p class="meta-label">What I learned</p>
+                <div>
+                    <div class="lesson">
+                        <h3>Design for both people at the machine.</h3>
+                        <p>A queue isn’t only for the person waiting. The person on the machine is part of it too, so we shared their set timer and showed how many people were waiting on them. Fairness had to work for both sides, or the person using the machine had no reason to play along.</p>
+                    </div>
+                    <div class="lesson">
+                        <h3>A gym screen gets read in a glance, mid-set.</h3>
+                        <p>We chose dark workout screens because they looked premium. In testing, the buttons disappeared into the dark, and Set complete got mixed up with End workout. Someone mid-set gives the screen a second at most, so contrast and clear labels matter more than mood.</p>
+                    </div>
+                </div>
+            </div>
+            <div><p class="meta-label">With more time</p><p>I’d design Effit for Apple Watch. Testing showed too many phone taps per set, and a watch could take Set complete and the heads-up off the phone.</p></div>
+        </div>
+        <a class="next-project" href="/talkspace.html">
+            <span class="eyebrow">Next project</span>
+            <span>Talkspace Provider Reviews &rarr;</span>
+        </a>
+    </section>
+</div>
+
+</main>
+
+<script src="cutout.js"></script>
+<script>
+    // Side nav: bold the chapter currently being read
+    (function () {
+        var links = [].slice.call(document.querySelectorAll('.sidebar-link'));
+        var sections = links.map(function (l) { return document.querySelector(l.getAttribute('href')); });
+        function update() {
+            var line = window.innerHeight * 0.35, current = 0;
+            sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) current = i; });
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
+            links.forEach(function (l, i) { l.classList.toggle('active', i === current); });
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    })();
+    // Loops: load and play only while on screen; with reduced motion, show controls instead
+    (function () {
+        var vids = [].slice.call(document.querySelectorAll('.lazy-video'));
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (still || !('IntersectionObserver' in window)) {
+            vids.forEach(function (v) { v.src = v.dataset.src; v.controls = still; });
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                var v = e.target;
+                if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); }
+                else if (v.src) v.pause();
+            });
+        }, { rootMargin: '200px 0px' });
+        vids.forEach(function (v) { io.observe(v); });
+    })();
+</script>
+</body>
+</html>
