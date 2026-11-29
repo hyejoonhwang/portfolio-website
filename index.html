@@ -246,6 +246,15 @@
             object-fit: cover;
         }
 
+        /* Effit card: the case-study hero, the three tabs rising from the bottom edge of Effit's warm gradient,
+           with the queue flow playing on the middle phone */
+        .card-effit { background: linear-gradient(90deg, #FFC83D 0%, #FF8A3D 100%); }
+        /* Phones sit in an absolute layer so their natural widths can't widen the grid column */
+        .effit-phones { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4%; }
+        .card.card-effit video, .card.card-effit img { position: static; inset: auto; width: auto; object-fit: cover; object-position: top; background: #FFFFFF; border-radius: 12px 12px 0 0; }
+        .card.card-effit video { height: 90%; aspect-ratio: 520 / 1126; box-shadow: 0 10px 30px rgba(20, 20, 20, 0.18); }
+        .card.card-effit img { height: 72%; aspect-ratio: 480 / 1038; }
+
         /* BeeBud card: the case-study hero film (three phones, the feed re-ranking), full bleed on the page ground */
         .card-beebud { background: var(--bg); }
 
@@ -403,6 +412,19 @@
                 </div>
                 <div class="project-info">
                     <span class="project-title"><strong>Weave</strong> An AI workspace for companies finding and working with partners overseas</span>
+                    <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>team</li><li>prototype</li></ul>
+                </div>
+            </a>
+            <a href="/effit.html" class="project">
+                <div class="card card-effit">
+                    <div class="effit-phones">
+                        <img src="effit/case/routine-list.webp" alt="" loading="lazy">
+                        <video src="effit/case/hero.mp4" poster="effit/case/hero-poster.jpg" autoplay muted loop playsinline></video>
+                        <img src="effit/case/machines-list.webp" alt="" loading="lazy">
+                    </div>
+                </div>
+                <div class="project-info">
+                    <span class="project-title"><strong>Effit</strong> Holding your place in line for a gym machine while you keep training</span>
                     <ul class="project-tags" aria-label="Tags"><li>0 to 1</li><li>team</li><li>prototype</li></ul>
                 </div>
             </a>
