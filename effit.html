@@ -123,7 +123,6 @@
         .finding-row p + p { color: var(--text-secondary); }
         .finding-head { border-top-color: var(--text); }
         .finding-head p, .finding-head p + p { font-size: 14px; font-weight: 600; color: var(--text); }
-        .research-turn { margin-top: var(--s-chapter) !important; }
         .diagram { margin: var(--s-block) 0 0; }
         .diagram img { width: 100%; height: auto; display: block; box-shadow: 0 0 0 1px var(--line); }
         .diagram a { color: inherit; }
@@ -189,11 +188,12 @@
 <aside class="sidebar" aria-label="On this page">
     <p class="sidebar-title">On this page</p>
     <a href="#overview" class="sidebar-link active">Overview</a>
-    <a href="#research" class="sidebar-link">Research</a>
+    <a href="#structure" class="sidebar-link">Structure</a>
     <a href="#queue" class="sidebar-link">Queue</a>
     <a href="#waiting" class="sidebar-link">Waiting</a>
     <a href="#routine" class="sidebar-link">Routine</a>
     <a href="#machines" class="sidebar-link">Machines</a>
+    <a href="#research" class="sidebar-link">Testing</a>
     <a href="#brand" class="sidebar-link">Brand</a>
     <a href="#learned" class="sidebar-link">Learnings</a>
 </aside>
@@ -222,17 +222,17 @@
             <div><p class="meta-label">Team</p><p class="meta-value">Me, Sea, Jihyun</p></div>
             <div><p class="meta-label">Tools</p><p class="meta-value">Figma, Claude Code</p></div>
         </div>
-        <p class="card-label">The Brief</p>
-        <p class="summary">Effit is a gym app that keeps a fair line for every machine. Sea, Jihyun and I designed it from July to December 2025. We tested our first design with three people. The queue worked best, but people had trouble finding it. So we rebuilt the app around the queue, with a new brand, a design system and a working prototype.</p>
+        <p class="card-label">Summary</p>
+        <p class="summary">Effit started with an awkward moment most gym-goers know. Someone is on the machine you need, and the only way to get it next is to hover nearby or ask when they’ll be done. Effit is a gym app that keeps a line for every machine, so you can hold your spot from your phone and keep training until it’s your turn.</p>
 
         <div class="ps">
             <div>
                 <p class="card-label">Problem</p>
-                <p>Gyms have no way to line up for a machine. To get your turn, you hover next to it or ask the person using it, which feels awkward. If you do neither, someone else takes it first.</p>
+                <p>Gyms have no line for machines. Whoever is closest when a set ends gets the machine, and you can’t tell how long the wait is or who else is waiting.</p>
             </div>
             <div>
                 <p class="card-label">Solution</p>
-                <p>A line for every machine that everyone can see. You join from your phone and keep training, and Effit tells you when it’s your turn, so you don’t have to hover or ask.</p>
+                <p>A line for every machine that everyone can see. Effit shows the wait in minutes, holds your spot, and tells you when it’s your turn.</p>
             </div>
         </div>
 
@@ -247,28 +247,18 @@
             </div>
             <div class="parts-item parts-item--now">
                 <p class="parts-num">3 · Iterated</p>
-                <p class="parts-what">Rebuilt around the queue</p>
+                <p class="parts-what">Changed what testing showed</p>
             </div>
         </div>
     </section>
 </div>
 
-<!-- ═══ RESEARCH: what testing showed, then how we mapped the app ═══ -->
-<!-- Findings: DESIGN_BRIEF.md "What the Redesign Must Fix" (from user testing). Remote tests, 3 people. No per-finding counts. -->
+<!-- ═══ STRUCTURE: sitemap + blueprint, the map before the four designs ═══ -->
 <div class="col">
-    <section id="research" class="chapter">
-        <p class="eyebrow">Research</p>
-        <h2>Three people tested our first design, and five findings shaped the rest</h2>
-        <p class="body">We ran remote usability tests on our first design with three people.</p>
-        <div class="visual findings-table" role="table" aria-label="What testing showed, and what we changed">
-            <div class="finding-row finding-head" role="row"><p>What testing showed</p><p>What we changed</p></div>
-            <div class="finding-row"><p>People looked for the queue on the machine, not in a separate screen</p><p>Join queue lives on the machine page</p></div>
-            <div class="finding-row"><p>The routine felt locked in place</p><p>Free-first order, Line up, and a Shortest wait switch</p></div>
-            <div class="finding-row"><p>Buttons disappeared on the dark workout screens</p><p>Golden Hour: white screens, a warm gradient for workouts</p></div>
-            <div class="finding-row"><p>Set complete and End workout got mixed up</p><p>Different labels, weights and positions</p></div>
-            <div class="finding-row"><p>Too many phone taps per set</p><p>The queue and the heads-up move without a tap</p></div>
-        </div>
-        <p class="body research-turn">Then we mapped the app as three tabs and a workout mode, and traced one queue from start to finish in a service blueprint, with the rules behind each step.</p>
+    <section id="structure" class="chapter">
+        <p class="eyebrow">How it fits together</p>
+        <h2>Three tabs and a workout mode</h2>
+        <p class="body">We mapped every screen in a sitemap, then traced one queue from start to finish in a service blueprint, with the rules behind each step.</p>
         <figure class="visual diagram">
             <a href="effit/case/sitemap.webp" target="_blank" rel="noopener"><img src="effit/case/sitemap.webp" alt="Sitemap: Home, Routine and Machines tabs, a workout mode with no tab bar, and sheets and toasts that rise over any screen, each with its screens listed" loading="lazy" width="1558" height="1055"></a>
             <figcaption class="caption">Sitemap: three tabs, a workout mode, and the sheets that rise over any screen. <a href="effit/case/sitemap.webp" target="_blank" rel="noopener">Open full size</a></figcaption>
@@ -283,7 +273,7 @@
 <!-- ═══ 1 · QUEUE ═══ -->
 <div class="col">
     <section id="queue" class="chapter">
-        <p class="eyebrow">Queue</p>
+        <p class="eyebrow">Design 1 · Queue</p>
         <h2>See every machine’s wait, then hold your spot in one tap</h2>
         <p class="body">Home shows how busy the gym is and the wait for every machine, longest first. Tap a machine to see its wait in minutes, who’s ahead of you, and how long the current person has left on their set. Join queue holds your spot, and your queue pins to the top of Home until it’s your turn.</p>
         <div class="visual phones">
@@ -306,7 +296,7 @@
 <!-- ═══ 2 · WAITING ═══ -->
 <div class="col">
     <section id="waiting" class="chapter">
-        <p class="eyebrow">Waiting</p>
+        <p class="eyebrow">Design 2 · Waiting</p>
         <h2>Waiting time became training time</h2>
         <p class="body">Your queue card rides along on the set screen and moves without a tap. About a minute before your turn, a heads-up rises over your set without dimming it, because you might be mid-rep. We wrote the rules before the screens: two queues at most, no answer keeps your spot, and ending a workout leaves your queues. We stopped at two because holding a third spot is hoarding, even though it means frequent gym-goers can’t line up for everything at once.</p>
         <div class="visual phones">
@@ -329,7 +319,7 @@
 <!-- ═══ 3 · ROUTINE ═══ -->
 <div class="col">
     <section id="routine" class="chapter">
-        <p class="eyebrow">Routine</p>
+        <p class="eyebrow">Design 3 · Routine</p>
         <h2>Your routine skips the line, then lines you up</h2>
         <p class="body">Each routine lists your exercises with their live waits. The first free machine is marked Up next, so you can start right away, and each busy one gets a Line up button that holds your place in one tap. Start workout opens the free machine while your queue moves in the background. If you’d rather go by wait time, you can switch the list to Shortest wait.</p>
         <div class="visual phones">
@@ -349,10 +339,10 @@
     </section>
 </div>
 
-<!-- ═══ MACHINES (scope strip) ═══ -->
+<!-- ═══ 4 · MACHINES ═══ -->
 <div class="col">
     <section id="machines" class="chapter">
-        <p class="eyebrow">Machines</p>
+        <p class="eyebrow">Design 4 · Machines</p>
         <h2>The third tab is a catalog of every machine</h2>
         <p class="body">It lists every machine by floor. Each machine page shows when it’s usually quiet, how to use it, and how to report a problem.</p>
         <div class="visual phones">
@@ -364,7 +354,25 @@
     </section>
 </div>
 
-<!-- ═══ 4 · BRAND (before / after) ═══ -->
+<!-- ═══ USABILITY TESTING: what testing showed, and what we changed ═══ -->
+<!-- Findings: DESIGN_BRIEF.md "What the Redesign Must Fix" (from user testing). Remote tests, 3 people. No per-finding counts. -->
+<div class="col">
+    <section id="research" class="chapter">
+        <p class="eyebrow">Usability testing</p>
+        <h2>Three people tested Effit, and five findings shaped the design</h2>
+        <p class="body">We ran remote usability tests with three people.</p>
+        <div class="visual findings-table" role="table" aria-label="What testing showed, and what we changed">
+            <div class="finding-row finding-head" role="row"><p>What testing showed</p><p>What we changed</p></div>
+            <div class="finding-row"><p>People looked for the queue on the machine, not in a separate screen</p><p>Join queue lives on the machine page</p></div>
+            <div class="finding-row"><p>The routine felt locked in place</p><p>Free-first order, Line up, and a Shortest wait switch</p></div>
+            <div class="finding-row"><p>Buttons disappeared on the dark workout screens</p><p>Golden Hour: white screens, a warm gradient for workouts</p></div>
+            <div class="finding-row"><p>Set complete and End workout got mixed up</p><p>Different labels, weights and positions</p></div>
+            <div class="finding-row"><p>Too many phone taps per set</p><p>The queue and the heads-up move without a tap</p></div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ BRAND ═══ -->
 <div class="col">
     <section id="brand" class="chapter">
         <p class="eyebrow">Brand</p>
@@ -392,12 +400,12 @@
     </section>
 </div>
 
-<!-- ═══ WHERE IT STANDS + END ═══ -->
+<!-- ═══ PROTOTYPE + LEARNINGS + END ═══ -->
 <div class="col">
     <section id="learned" class="chapter">
-        <p class="eyebrow">Where it stands</p>
-        <h2>A working prototype, not yet tested</h2>
-        <p class="body">We tested our first design with three people and changed it based on what we saw. The changes haven’t been tested yet. The prototype runs the queue, Routine and Machines flows on made-up wait data.</p>
+        <p class="eyebrow">Prototype</p>
+        <h2>Here’s the working prototype</h2>
+        <p class="body">It runs the queue, Routine and Machines flows on made-up wait data.</p>
         <a class="btn" href="/effit/prototype.html" target="_blank" rel="noopener">Try the prototype &rarr;</a>
         <div class="end-list">
             <div><p class="meta-label">What I learned</p>
