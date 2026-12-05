@@ -67,12 +67,10 @@
         .body strong { color: var(--text); font-weight: 600; }
         .caption { font-size: var(--t-small); line-height: 1.5; color: var(--text-muted); margin-top: var(--s-label); }
 
-        /* ═══ HERO: the three tabs on the warm gradient, the queue flow playing in the middle ═══ */
-        .hero-stage { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 4%; margin-top: 24px; padding: 32px 24px 0; height: min(560px, calc(100svh - 300px)); min-height: 380px; background: var(--warm); overflow: hidden; }
-        /* Phones rise from the bottom edge, cropped there, so they read as screens in a hand rather than floating cards */
-        .hero-stage > * { display: block; flex: none; width: auto; object-fit: cover; object-position: top; border-radius: var(--phone-r) var(--phone-r) 0 0; background: var(--surface); }
-        .hero-main { height: 100%; aspect-ratio: 520 / 1126; box-shadow: 0 12px 40px rgba(20, 20, 20, 0.18); }
-        .hero-side { height: 78%; aspect-ratio: 480 / 1038; }
+        /* ═══ HERO: the queue film (_source/effit/hero), three phones on the warm gradient. Its height
+           follows the window so the first screen holds the title and the whole film ═══ */
+        .hero-video { display: block; width: min(100%, calc((100svh - 300px) * 1.4375)); height: auto; aspect-ratio: 920 / 640; margin: 24px auto 0; background: var(--warm); }
+        .hero-video--compact { display: none; aspect-ratio: 358 / 550; }
         .hero { padding: 32px 0 0; }
         .hero h1 { font-weight: 400; font-size: var(--t-hero); line-height: 1.09; letter-spacing: -0.05em; color: var(--text); margin-bottom: var(--s-label); }
         .hero-sub { font-size: 17px; line-height: 1.5; letter-spacing: -0.02em; color: var(--text-secondary); max-width: none; }   /* one line on desktop */
@@ -148,8 +146,8 @@
         @media (max-width: 1024px) { .sidebar { display: none; } .main-content { margin-left: 0; } }
         @media (max-width: 760px) {
             .col { padding: 0 16px; }
-            .hero-stage { height: 420px; min-height: 0; padding: 24px 16px 0; }
-            .hero-side { display: none; }
+            .hero-video--wide { display: none; }
+            .hero-video--compact { display: block; width: 100%; max-width: 480px; margin-top: 8px; }
             .summary { font-size: var(--t-body); }
             .meta { grid-template-columns: 1fr 1fr; }
             .ps, .parts { grid-template-columns: 1fr; gap: 24px; }
@@ -200,13 +198,10 @@
 
 <main class="main-content">
 
-<!-- ═══ FIRST SCREEN: the three tabs, the queue flow playing in the middle ═══ -->
+<!-- ═══ FIRST SCREEN: the queue film, then the title ═══ -->
 <div class="col" id="overview">
-    <div class="hero-stage">
-        <img class="hero-side" src="effit/case/routine-list.webp" alt="Routine tab: an Effit pick for the shortest waits, then saved routines" width="480" height="1038">
-        <video class="hero-main lazy-video" data-src="effit/case/hero.mp4" poster="effit/case/hero-poster.jpg" width="520" height="1126" muted loop playsinline preload="none" aria-label="Effit prototype: on Home, T-Bar Row shows a 25 minute wait. Join queue makes you number 4. On the set screen the queue card counts down to number 1 while you train, a heads-up says T-Bar Row in about 1 minute, you tag in at the machine, and a ring closes around it: your turn."></video>
-        <img class="hero-side" src="effit/case/machines-list.webp" alt="Machines tab: every machine grouped by floor, with live waits" width="480" height="1038">
-    </div>
+    <video class="hero-video hero-video--wide lazy-video" data-src="effit/case/hero-film.mp4" poster="effit/case/hero-film-poster.webp" width="920" height="640" muted loop playsinline preload="none" aria-label="Animated demo of the Effit queue: on T-Bar Row’s page, Join queue makes you number 4. The 4 flies into the queue card on your set screen, and while you finish your sets the card counts down to number 1. Then a heads-up rises: T-Bar Row in about 1 minute."></video>
+    <video class="hero-video hero-video--compact lazy-video" data-src="effit/case/hero-film-compact.mp4" poster="effit/case/hero-film-compact-poster.webp" width="358" height="550" muted loop playsinline preload="none" aria-label="Animated demo of the Effit queue: on T-Bar Row’s page, Join queue makes you number 4. The 4 flies into the queue card on your set screen, and while you finish your sets the card counts down to number 1. Then a heads-up rises: T-Bar Row in about 1 minute."></video>
     <header class="hero">
         <h1>Effit</h1>
         <p class="hero-sub">A gym app that holds your place in line for a machine, so you can keep training while you wait.</p>
@@ -452,7 +447,8 @@
         var vids = [].slice.call(document.querySelectorAll('.lazy-video'));
         var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (still || !('IntersectionObserver' in window)) {
-            vids.forEach(function (v) { v.src = v.dataset.src; v.controls = still; });
+            // only the visible ones: the hidden hero film (wide or compact) never loads
+            vids.forEach(function (v) { if (v.offsetParent) { v.src = v.dataset.src; v.controls = still; } });
             return;
         }
         var io = new IntersectionObserver(function (entries) {
