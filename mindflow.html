@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindFlow, an app for a brain-sensing headphone — Summer</title>
+    <meta name="description" content="The app for a brain-sensing headphone, turning cognitive data into something people can actually read.">
+    <meta property="og:title" content="MindFlow">
+    <meta property="og:image" content="/images/mindflow/hero-poster.jpg">
+    <!-- Same opening, type, label and ending system as effit.html and talkspace.html; only the middle is MindFlow's own.
+         Copy comes from mindflow-deck/v1-complex. Screens are 2x exports from Figma "UXC mentorship workspace" > mindflow deck,
+         resized to 480px wide WebP (community.webp is upscaled from the 1x export in Mindflow/hifi until a 2x export is made). -->
+    <link rel="stylesheet" href="shared.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* MindFlow's app colors (sampled from the hi-fi screens) */
+            --ink: #141414;             /* the app's black pills and buttons */
+            --mf-yellow: #FCDC38;       /* the app's accent; the brand banner's #FFFF00 is too loud behind text */
+            --mf-yellow-soft: #FEF6CC;  /* the app's tinted cards, like Today's Insight */
+            --accent: var(--ink);
+            --accent-soft: var(--mf-yellow);
+            --text: #2A292D;
+            --text-secondary: #5C5C68;
+            --text-muted: #8F929D;
+            --line: #EBEBEB;
+            --surface: #FFFFFF;
+
+            /* One spacing scale, by role (guide §8) */
+            --s-label: 12px; --s-body: 16px; --s-block: 48px; --s-chapter: 96px; --s-part: 160px;
+            --t-label: 12px; --t-small: 14px; --t-body: 16px; --t-title: 36px; --t-hero: 48px;
+            --display: 'Crimson Pro', Georgia, serif;
+            --phone-r: 26px;            /* phone screen corners at 240px wide */
+        }
+        @media (max-width: 760px) {
+            :root { --s-block: 32px; --s-chapter: 64px; --s-part: 96px; --t-title: 28px; --t-hero: 32px; }
+        }
+        h1, h2, h3 { text-wrap: balance; }
+        p { text-wrap: pretty; }
+        .main-content, .main-content *, .sidebar, .sidebar * { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        .main-content :is(h2, .hero h1, .meta-label, .ps p:not(.card-label), .parts-what, .end-list h3, .next-project span:last-child) { font-family: var(--display); }
+
+        /* ═══ SIDE NAV ═══ */
+        .sidebar { position: fixed; top: 0; left: 0; width: 180px; height: 100vh; padding: 120px 16px 40px 28px; z-index: 90; }
+        .sidebar-title { font-size: 15px; font-weight: 500; color: var(--text-muted); margin-bottom: var(--s-label); }
+        .sidebar-link { display: block; padding: 6px 0; font-size: var(--t-small); color: var(--text-muted); text-decoration: none; }
+        .sidebar-link:hover { color: var(--text); }
+        .sidebar-link.active { color: var(--accent); font-weight: 600; }
+        .sidebar-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* ═══ LAYOUT ═══ */
+        .main-content { margin-left: 180px; }
+        .col { max-width: 1000px; margin: 0 auto; padding: 0 40px; }
+        .chapter { padding-top: var(--s-part); scroll-margin-top: 80px; }
+
+        /* ═══ TYPE ═══ */
+        .eyebrow, .card-label { display: table; padding: 3px 8px; margin-bottom: 14px; background: var(--accent-soft); color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+        h2 { font-size: var(--t-title); font-weight: 300; line-height: 1.09; letter-spacing: -0.05em; color: var(--text); margin-bottom: 20px; max-width: 760px; }
+        .body { font-size: var(--t-body); line-height: 1.6; letter-spacing: -0.02em; color: var(--text-secondary); max-width: 680px; }
+        .body + .body { margin-top: var(--s-body); }
+        .body strong { color: var(--text); font-weight: 600; }
+        .caption { font-size: var(--t-small); line-height: 1.5; color: var(--text-muted); margin-top: var(--s-label); }
+
+        /* ═══ HERO: the app's pieces one at a time on its yellow (Start, Score, Coach), recorded from _source/mindflow/hero ═══ */
+        .hero-video { display: block; width: min(100%, calc((100svh - 300px) * 1.7037)); height: auto; aspect-ratio: 920 / 540; margin: 24px auto 0; border-radius: 4px; background: var(--mf-yellow); }
+        .hero-video--compact { display: none; aspect-ratio: 358 / 280; }
+        .hero { padding: 32px 0 0; }
+        .hero h1 { font-weight: 400; font-size: var(--t-hero); line-height: 1.09; letter-spacing: -0.05em; color: var(--text); margin-bottom: var(--s-label); }
+        .hero-sub { font-size: 17px; line-height: 1.5; letter-spacing: -0.02em; color: var(--text-secondary); max-width: none; }   /* one line on desktop */
+
+        /* ═══ META + BRIEF ═══ */
+        .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0 0 var(--s-block); padding: 0 0 var(--s-body); border-bottom: 1px solid var(--line); }
+        .meta-label { font-weight: 300; font-size: 20px; letter-spacing: -0.05em; color: var(--text); margin-bottom: 4px; }
+        .meta-value { font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
+        .summary { font-size: 20px; line-height: 1.55; letter-spacing: -0.02em; color: var(--text); max-width: 760px; }
+        .ps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: var(--s-chapter); padding-top: 24px; border-top: 1px solid var(--line); }
+        .ps p:not(.card-label) { font-weight: 300; font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); }
+        /* The project in three steps: scoped, designed, testing next */
+        .parts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: var(--s-block); }
+        .parts-item { padding: 24px; background: #F4F4F4; }
+        .parts-item--now { background: var(--mf-yellow-soft); }
+        .parts-num { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+        .parts-what { font-weight: 300; font-size: 26px; line-height: 1.15; letter-spacing: -0.035em; margin-bottom: 12px; color: var(--text); }
+
+        /* ═══ PHONE ROWS: 240px screens, rounded, one hairline ═══ */
+        .visual { margin-top: var(--s-block); }
+        .phones { display: flex; justify-content: center; gap: 40px; }
+        .phone { margin: 0; width: 240px; }
+        .phone img { width: 100%; height: auto; aspect-ratio: 480 / 1038; object-fit: cover; object-position: top; display: block; border-radius: var(--phone-r); box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+        .phone figcaption { margin-top: var(--s-label); font-size: var(--t-small); line-height: 1.45; color: var(--text-secondary); }
+        .phone figcaption strong { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+
+        /* Diagrams at column width, one hairline, open full size on click */
+        .diagram { margin: var(--s-block) 0 0; }
+        .diagram img { width: 100%; height: auto; display: block; box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+        .diagram a { color: inherit; }
+        .diagram figcaption a { text-decoration: underline; text-underline-offset: 3px; }
+
+        /* Two-column tables: research layers, Whoop, critique */
+        .findings-table { max-width: 860px; border-bottom: 1px solid var(--line); }
+        .finding-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; padding: 14px 0; border-top: 1px solid var(--line); }
+        .finding-row p { font-size: 15px; line-height: 1.5; color: var(--text); }
+        .finding-row p + p { color: var(--text-secondary); }
+        .finding-row strong { display: block; font-weight: 600; margin-bottom: 2px; }
+        .finding-head { border-top-color: var(--text); }
+        .finding-head p, .finding-head p + p { font-size: 14px; font-weight: 600; color: var(--text); }
+
+        /* Her own question from the Figma file, set like a note to self */
+        .note { max-width: 680px; margin: var(--s-block) 0 0; padding: 20px 24px; background: var(--mf-yellow-soft); }
+        .note p { font-family: var(--display); font-weight: 300; font-size: 26px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); }
+        .note figcaption { margin-top: var(--s-label); font-size: var(--t-small); color: var(--text-secondary); }
+
+        /* Planned testing: who, what, how */
+        .plan { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .plan-item { padding: 24px; background: #F4F4F4; }
+        .plan-item .parts-what { font-size: 22px; }
+        .plan-item ul { margin: 12px 0 0; padding-left: 18px; }
+        .plan-item li { font-size: var(--t-small); line-height: 1.5; color: var(--text-secondary); }
+        .plan-item li + li { margin-top: 6px; }
+
+        /* End */
+        .end-list { margin-top: var(--s-block); border-top: 1px solid var(--line); }
+        .end-list > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; padding: var(--s-body) 0; border-bottom: 1px solid var(--line); }
+        .end-list .meta-label { margin: 2px 0 0; }
+        .end-list p:not(.meta-label) { font-size: 16px; line-height: 1.6; color: var(--text); }
+        .end-list h3 { font-weight: 300; font-size: 22px; line-height: 1.2; letter-spacing: -0.035em; color: var(--text); margin-bottom: 6px; }
+        .end-list .lesson + .lesson { margin-top: 24px; }
+        .next-project { display: block; margin-top: var(--s-chapter); padding: 32px 0 80px; border-top: 1px solid var(--line); text-decoration: none; }
+        .next-project .eyebrow { background: #F4F4F4; color: var(--text-muted); }
+        .next-project span:last-child { font-weight: 300; font-size: var(--t-title); letter-spacing: -0.05em; color: var(--text); }
+        .next-project:hover span:last-child { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+
+        /* ═══ RESPONSIVE ═══ */
+        @media (max-width: 1024px) { .sidebar { display: none; } .main-content { margin-left: 0; } }
+        @media (max-width: 760px) {
+            .col { padding: 0 16px; }
+            .hero-video--wide { display: none; }
+            .hero-video--compact { display: block; width: 100%; margin-top: 8px; }
+            .summary { font-size: var(--t-body); }
+            .meta { grid-template-columns: 1fr 1fr; }
+            .ps, .parts { grid-template-columns: 1fr; gap: 24px; }
+            .phones { flex-wrap: wrap; gap: 24px 16px; }
+            .phone { width: calc(50% - 8px); max-width: 240px; }
+            .plan { grid-template-columns: 1fr; }
+            .note p { font-size: 22px; }
+            .end-list > div { grid-template-columns: 1fr; gap: 4px; }
+            .finding-row { grid-template-columns: 1fr; gap: 4px; }
+            .finding-head { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="case">
+
+<nav>
+    <a href="/" class="logo"><img src="images/summer-logo.svg" alt="Summer" class="logo-img"></a>
+    <div class="nav-links">
+        <a href="/"><span class="cutout">work</span></a>
+        <a href="/play.html"><span class="cutout">play</span></a>
+        <a href="/about.html"><span class="cutout">about</span></a>
+    </div>
+    <button class="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+    </button>
+</nav>
+
+<div class="mobile-nav">
+    <a href="/"><span class="cutout">work</span></a>
+    <a href="/play.html"><span class="cutout">play</span></a>
+    <a href="/about.html"><span class="cutout">about</span></a>
+</div>
+
+<aside class="sidebar" aria-label="On this page">
+    <p class="sidebar-title">On this page</p>
+    <a href="#overview" class="sidebar-link active">Overview</a>
+    <a href="#daily" class="sidebar-link">Daily read</a>
+    <a href="#live" class="sidebar-link">Live session</a>
+    <a href="#coach" class="sidebar-link">Coach</a>
+    <a href="#research" class="sidebar-link">Research</a>
+    <a href="#scope" class="sidebar-link">Scoping</a>
+    <a href="#structure" class="sidebar-link">Structure</a>
+    <a href="#explore" class="sidebar-link">Exploration</a>
+    <a href="#critique" class="sidebar-link">Critique</a>
+    <a href="#testing" class="sidebar-link">Testing plan</a>
+    <a href="#learned" class="sidebar-link">Learnings</a>
+</aside>
+
+<main class="main-content">
+
+<!-- ═══ FIRST SCREEN: the app's pieces one at a time, Start, Score, Coach ═══ -->
+<div class="col" id="overview">
+    <video class="hero-video hero-video--wide lazy-video" data-src="images/mindflow/hero.mp4" poster="images/mindflow/hero-poster.jpg" width="920" height="540" muted loop playsinline preload="none" aria-label="Animated walk through MindFlow's pieces: Start is tapped on the device page; the live view counts up while the focus line draws; the session lands as focus, stress, energy and productivity scores, each with its change; the question on Home is tapped; and the AI assistant answers that focus was highest between 10:00 and 11:30 AM."></video>
+    <video class="hero-video hero-video--compact lazy-video" data-src="images/mindflow/hero-phone.mp4" poster="images/mindflow/hero-phone-poster.jpg" width="358" height="280" muted loop playsinline preload="none" aria-label="Animated walk through MindFlow's pieces: Start is tapped, the live view counts up, the session lands as four scores with their changes, and the AI assistant answers why focus was higher today."></video>
+    <header class="hero">
+        <h1>MindFlow</h1>
+        <p class="hero-sub">The app for a brain-sensing headphone, turning cognitive data into something people can actually read.</p>
+    </header>
+</div>
+
+<!-- ═══ META + THE BRIEF ═══ -->
+<div class="col">
+    <section style="padding-top: var(--s-block);" aria-label="Overview">
+        <div class="meta">
+            <div><p class="meta-label">Role</p><p class="meta-value">Product design intern</p></div>
+            <div><p class="meta-label">Timeline</p><p class="meta-value">February – May 2026</p></div>
+            <div><p class="meta-label">Team</p><p class="meta-value">Lead designer, AI engineers, hardware, founders</p></div>
+            <div><p class="meta-label">Tools</p><p class="meta-value">Figma</p></div>
+        </div>
+        <p class="card-label">Summary</p>
+        <p class="summary">MindFlow is a headphone that senses your cognitive state, such as attention, stress and fatigue, from brain activity (EEG), heart rate variability and other signals, and turns it into real-time feedback. With the lead designer, I scoped the MVP, mapped its structure and designed the app’s screens. The product hasn’t launched, so it hasn’t been tested with users yet.</p>
+
+        <div class="ps">
+            <div>
+                <p class="card-label">Problem</p>
+                <p>Most people have never seen their brain activity as data. They have to trust numbers about their own minds that feel abstract and unfamiliar.</p>
+            </div>
+            <div>
+                <p class="card-label">Solution</p>
+                <p>One daily score, broken down into focus, stress, energy and productivity, that reads as easily as checking the weather.</p>
+            </div>
+        </div>
+
+        <div class="parts">
+            <div class="parts-item">
+                <p class="parts-num">1 · Scoped</p>
+                <p class="parts-what">Four modules, agreed with the team</p>
+            </div>
+            <div class="parts-item">
+                <p class="parts-num">2 · Designed</p>
+                <p class="parts-what">Home, session, device, coach and community</p>
+            </div>
+            <div class="parts-item parts-item--now">
+                <p class="parts-num">3 · Next</p>
+                <p class="parts-what">User testing, planned for before launch</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 1 · DAILY READ ═══ -->
+<div class="col">
+    <section id="daily" class="chapter">
+        <p class="eyebrow">Design 1 · Daily read</p>
+        <h2>One score to read your day, then the detail behind it</h2>
+        <p class="body">Home opens on a score summary that puts focus, stress, energy, productivity and cognitive load on one chart. Above it sit a five-mood check-in and a question you can ask the AI assistant. Details breaks the score into four metrics and a wellness trend across the day. Each focus period opens a session summary with its timeline, its numbers and one next step.</p>
+        <div class="visual phones">
+            <figure class="phone">
+                <img src="images/mindflow/home.webp" alt="Home: day picker, a mood check-in with five faces, a question row for the AI assistant, and the score summary chart" loading="lazy" width="480" height="1227">
+                <figcaption><strong>Home</strong>The day’s score, with a mood check-in and a question for the AI above it.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="images/mindflow/score-summary.webp" alt="Score Summary: four metric cards with their change and a word on what it means, then a wellness trend across the day" loading="lazy" width="480" height="1237">
+                <figcaption><strong>Score summary</strong>Four metrics, each with its change and a word on what it means.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="images/mindflow/session.webp" alt="Session Summary for 10:00 to 10:30 AM: a focus line chart, productivity, cognitive load, stress, energy and HRV, and a Recharge now button" loading="lazy" width="480" height="1263">
+                <figcaption><strong>Session</strong>One focus period: a timeline, the numbers, and a 3-minute recharge.</figcaption>
+            </figure>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 2 · LIVE SESSION ═══ -->
+<div class="col">
+    <section id="live" class="chapter">
+        <p class="eyebrow">Design 2 · Live session</p>
+        <!-- Source for the change: Summer's note beside the variations in Figma (Mindflow page, Frame 1000003853):
+             "our machine/battery isn't unlimited, track data only available in limited timeframe,
+             user will press the button to start/stop tracking". Final = Start button (confirmed by Summer, Dec 2026). -->
+        <h2>Tracking starts when you press Start, because the battery runs out</h2>
+        <p class="body">At first, EEG tracking began on its own as soon as the headset was worn. But the headphones’ battery isn’t unlimited, and data can only be tracked for a limited time, so a session running in the background all day wasn’t realistic. We replaced automatic start with a Start button, so each session begins on purpose. Start opens a live view of what’s being tracked and for how long.</p>
+        <div class="visual phones">
+            <figure class="phone">
+                <img src="images/mindflow/device-auto.webp" alt="Earlier device page: MDFL 209 live, sound modes, battery 82 percent, and an Automatically Start switch that begins EEG tracking once the headset is worn" loading="lazy" width="480" height="1041">
+                <figcaption><strong>Before</strong>Tracking started automatically once the headset was worn.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="images/mindflow/device.webp" alt="Final device page: MDFL 209 live, sound modes ANC on, ANC off and transparency, a slider from 1 to 10, and a Start button in the bottom bar" loading="lazy" width="480" height="1041">
+                <figcaption><strong>After</strong>Automatic start is gone. Start in the bottom bar begins a session.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="images/mindflow/tracking.webp" alt="Live view: Tracking your stress, over a moving gold particle sculpture, with a Low Focus timer at 00:00:29 and a line chart" loading="lazy" width="480" height="1041">
+                <figcaption><strong>Live view</strong>What’s being tracked, and for how long.</figcaption>
+            </figure>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ 3 · COACH + COMMUNITY ═══ -->
+<div class="col">
+    <section id="coach" class="chapter">
+        <p class="eyebrow">Design 3 · Coach and community</p>
+        <h2>A coach to explain the numbers, and people to practice with</h2>
+        <p class="body">The AI assistant opens from the question on Home. It reads your day back in plain sentences and offers questions to start from, like why your focus dropped this afternoon. Community turns tracking into shared practice, with a 7-day focus streak, live co-working rooms and sessions with experts.</p>
+        <div class="visual phones">
+            <figure class="phone">
+                <img src="images/mindflow/ai-chat.webp" alt="AI Assistant: Today's Insight with three plain-sentence findings, four quick questions, and a reply that starts Your focus was highest because" loading="lazy" width="480" height="1039">
+                <figcaption><strong>AI assistant</strong>Today’s insight in plain sentences, and questions to start from.</figcaption>
+            </figure>
+            <figure class="phone">
+                <img src="images/mindflow/community.webp" alt="Community: a 7-day focus streak at 3 of 7 days, live co-working focus rooms, and videos from experts" loading="lazy" width="480" height="1041">
+                <figcaption><strong>Community</strong>A focus streak, co-working rooms and experts.</figcaption>
+            </figure>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ RESEARCH: three layers, then Whoop as the reference ═══ -->
+<div class="col">
+    <section id="research" class="chapter">
+        <p class="eyebrow">Research</p>
+        <h2>Before any UI, I learned what the headphone actually measures</h2>
+        <p class="body">The core product is invisible. To make confident calls about what data to show and what to hide, I first needed to understand what the technology was doing and why it mattered. I approached it in three layers.</p>
+        <div class="visual findings-table" role="table" aria-label="Three layers of research">
+            <div class="finding-row finding-head" role="row"><p>What I studied</p><p>What it changed</p></div>
+            <div class="finding-row" role="row"><p><strong>The company’s vision</strong>MindFlow’s Brain-OS thesis: a read-first cognitive interface that lays the ground for non-invasive write capabilities later.</p><p>Knowing the long-term ambition shaped how much version one should take on.</p></div>
+            <div class="finding-row" role="row"><p><strong>The technology</strong>How EEG and HRV sensing work, how signals are calibrated for each user, and how the AI layer interprets them.</p><p>It told me which data was solid enough to show, and which to hide.</p></div>
+            <div class="finding-row" role="row"><p><strong>The perceptual gap</strong>Wearables like Whoop and Oura measure the body. None measure the mind.</p><p>There’s no design language yet for showing a cognitive state to people who have no mental model for it.</p></div>
+        </div>
+        <p class="body" style="margin-top: var(--s-chapter);">I used <strong>Whoop</strong> as my main reference. It turns dense body data (strain, recovery, sleep) into one daily readiness score, which is close to what MindFlow needed to do with cognitive data.</p>
+        <div class="visual findings-table" role="table" aria-label="What I took from Whoop, and where MindFlow went its own way">
+            <div class="finding-row finding-head" role="row"><p>Borrowed</p><p>Changed</p></div>
+            <div class="finding-row" role="row"><p><strong>A daily score</strong>Many signals collapsed into one number people can anchor to at a glance.</p><p><strong>A state of mind</strong>Whoop measures strain and recovery from physical effort. Cognition is a state you’re in, so it needed its own visual language.</p></div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ SCOPING: the MVP feature guide ═══ -->
+<div class="col">
+    <section id="scope" class="chapter">
+        <p class="eyebrow">Scoping</p>
+        <h2>Four modules, narrowed down with the team</h2>
+        <p class="body">The team wanted to ship an MVP as fast as possible. Before any UI, I worked with the lead designer and the engineers on a feature guide for the four modules: Home, Product, User dashboard and Community. We sorted every proposed feature by priority against a walking skeleton and an MVP line, so design, engineering and the founders agreed on what the first release had to cover, and what could wait.</p>
+        <figure class="visual diagram">
+            <a href="images/mindflow/mvp-guide.webp" target="_blank" rel="noopener"><img src="images/mindflow/mvp-guide.webp" alt="MVP feature guide: four columns for Home, Product page, User dashboard and Community. Features run from high to low priority, with a dashed walking skeleton around the top row and a dashed MVP line lower down" loading="lazy" width="1840" height="953"></a>
+            <figcaption class="caption">MVP feature guide: features ranked by priority, with the walking skeleton at the top and the MVP line below it. <a href="images/mindflow/mvp-guide.webp" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+    </section>
+</div>
+
+<!-- ═══ STRUCTURE: IA, then two user flows ═══ -->
+<div class="col">
+    <section id="structure" class="chapter">
+        <p class="eyebrow">Structure</p>
+        <h2>Mapping what lives where before touching pixels</h2>
+        <p class="body">I drew an information architecture for the four-module MVP. It gave the team one reference for what lived where, what connected to what, and what had to be reachable from Home. It also showed content that didn’t belong in the first release, which tightened the scope again.</p>
+        <figure class="visual diagram">
+            <a href="images/mindflow/ia.webp" target="_blank" rel="noopener"><img src="images/mindflow/ia.webp" alt="Information architecture in four columns: Home page, Product page, User dashboard and Community, each listing its sections and the detail pages they open" loading="lazy" width="1840" height="1273"></a>
+            <figcaption class="caption">Information architecture for the MVP. <a href="images/mindflow/ia.webp" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+        <p class="body" style="margin-top: var(--s-chapter);">Then I traced how people move between screens: from Home into the AI assistant and the score detail, and from the device page into the live view.</p>
+        <figure class="visual diagram">
+            <img src="images/mindflow/flow-home.webp" alt="User flow from Home: the AI entry point leads to the AI assistant, and the score summary card leads to the score breakdown and a session summary" loading="lazy" width="1840" height="1672">
+            <figcaption class="caption">From Home: the AI entry point opens the assistant, and the score card opens the breakdown and each session.</figcaption>
+        </figure>
+        <figure class="visual diagram">
+            <img src="images/mindflow/flow-device.webp" alt="User flow from the device page: the View button in the bottom bar opens the live tracking view" loading="lazy" width="1689" height="968">
+            <figcaption class="caption">From the device page into the live tracking view, drawn before View became Start.</figcaption>
+        </figure>
+    </section>
+</div>
+
+<!-- ═══ EXPLORATION ═══ -->
+<div class="col">
+    <section id="explore" class="chapter">
+        <p class="eyebrow">Exploration</p>
+        <h2>How do you show stress, energy and focus at a glance?</h2>
+        <figure class="note">
+            <p>“Which data? What type of graphic? Animation of how stressful I am, how energetic I am.”</p>
+            <figcaption>The question I wrote down going into mid-fi.</figcaption>
+        </figure>
+        <p class="body" style="margin-top: var(--s-block);">I explored several directions side by side: numeric scores, circular progress arcs, color-gradient states and animated ambient visuals. Every direction had the same test: can someone read their cognitive state without stopping to interpret it? I kept the ones that passed and dropped the ones that needed a legend.</p>
+        <figure class="visual diagram">
+            <a href="images/mindflow/variations.webp" target="_blank" rel="noopener"><img src="images/mindflow/variations.webp" alt="Grid of screen versions side by side: Home, score summary, session summary, three device page variations, the live view, community, profile, two AI assistant states, two more Home versions and a later device page" loading="lazy" width="2000" height="1169"></a>
+            <figcaption class="caption">Versions of each screen, compared side by side in Figma. <a href="images/mindflow/variations.webp" target="_blank" rel="noopener">Open full size</a></figcaption>
+        </figure>
+    </section>
+</div>
+
+<!-- ═══ CRITIQUE: quotes from the marketing lead (unnamed at Summer's request) ═══ -->
+<div class="col">
+    <section id="critique" class="chapter">
+        <p class="eyebrow">Critique</p>
+        <h2>Weekly reviews with the founding team reshaped Home</h2>
+        <p class="body">Before launch, we iterated in weekly design reviews with the lead designer and the founding team instead of user testing. The marketing lead pushed hard on legibility and retention, and that feedback changed the mood check-in and added a streak.</p>
+        <div class="visual findings-table" role="table" aria-label="What the marketing lead said, and what changed">
+            <div class="finding-row finding-head" role="row"><p>What the marketing lead said</p><p>What changed</p></div>
+            <div class="finding-row" role="row"><p>“Need more options besides this, or to spread it across the top so it’s even. Typically you do five options: Really Happy, Happy, Neutral, Sad, Really Sad.”</p><p>The daily mood check-in went from four faces to five.</p></div>
+            <div class="finding-row" role="row"><p>“Need some element of streak here to bring people in. I don’t know what I am looking at when I get into the page.”</p><p>A 7-day focus streak became the first thing on the Community page.</p></div>
+            <!-- TODO(Summer): third quote. What changed after this one?
+            <div class="finding-row" role="row"><p>“Takes up too much screen real estate. Should have sessions on this page, somehow.”</p><p>?</p></div> -->
+        </div>
+    </section>
+</div>
+
+<!-- ═══ PLANNED TESTING ═══ -->
+<div class="col">
+    <section id="testing" class="chapter">
+        <p class="eyebrow">Planned testing</p>
+        <h2>What I’d test before launch</h2>
+        <p class="body">The product hasn’t reached users yet. I planned a round of testing on the score summary and the AI assistant, the two places where trust is built or lost.</p>
+        <div class="visual plan">
+            <div class="plan-item">
+                <p class="parts-num">Who</p>
+                <p class="parts-what">8 to 12 people, in two groups</p>
+                <ul>
+                    <li>People who already use a wearable (Whoop, Oura, Apple Watch)</li>
+                    <li>People who have never used one</li>
+                    <li>Mixed by how comfortable they are reading data</li>
+                </ul>
+            </div>
+            <div class="plan-item">
+                <p class="parts-num">Tasks</p>
+                <p class="parts-what">Moderated sessions on a prototype</p>
+                <ul>
+                    <li>After a full day, open the app and explain your score in your own words</li>
+                    <li>Ask the AI assistant one question about your day</li>
+                    <li>Find where your last session is logged</li>
+                    <li>Describe what the streak means</li>
+                </ul>
+            </div>
+            <div class="plan-item parts-item--now">
+                <p class="parts-num">What I’d measure</p>
+                <p class="parts-what">Understanding, return and trust</p>
+                <ul>
+                    <li>How many people read the score correctly without help</li>
+                    <li>How many come back after day one</li>
+                    <li>Signs of trust, or doubt, in the AI assistant</li>
+                    <li>Time per task, and where people got confused</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ═══ LEARNINGS + END ═══ -->
+<div class="col">
+    <section id="learned" class="chapter">
+        <p class="eyebrow">Learnings</p>
+        <h2>What designing for the mind taught me</h2>
+        <div class="end-list">
+            <div><p class="meta-label">What I learned</p>
+                <div>
+                    <div class="lesson">
+                        <h3>Trust comes from legibility.</h3>
+                        <p>People can’t check their own cognitive data. They can’t feel a brain wave the way they can feel their heart rate, so the interface is the only place trust gets built or lost. Good design here makes an invisible state readable, so people can start to build a relationship with it.</p>
+                    </div>
+                    <div class="lesson">
+                        <h3>Scoping with a small founding team is a design skill.</h3>
+                        <p>Engineering owned the signal and marketing owned the story, and design sat in the middle translating between them. Making the MVP feature guide and the information architecture early is what kept the team aligned and gave us a shared language.</p>
+                    </div>
+                    <div class="lesson">
+                        <h3>Designing in ambiguity is the job.</h3>
+                        <p>There were no users and no brand yet, and some weeks the answer wasn’t in the research or the references. I learned to keep pushing the mental model forward, and to be honest about what’s been validated and what’s still a bet waiting to be tested.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a class="next-project" href="/talkspace.html">
+            <span class="eyebrow">Next project</span>
+            <span>Talkspace Provider Reviews &rarr;</span>
+        </a>
+    </section>
+</div>
+
+</main>
+
+<script src="cutout.js"></script>
+<script>
+    // Side nav: bold the chapter currently being read
+    (function () {
+        var links = [].slice.call(document.querySelectorAll('.sidebar-link'));
+        var sections = links.map(function (l) { return document.querySelector(l.getAttribute('href')); });
+        function update() {
+            var line = window.innerHeight * 0.35, current = 0;
+            sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) current = i; });
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = sections.length - 1;
+            links.forEach(function (l, i) { l.classList.toggle('active', i === current); });
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    })();
+    // Hero film: load and play only while on screen
+    (function () {
+        var vids = [].slice.call(document.querySelectorAll('.lazy-video'));
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (still || !('IntersectionObserver' in window)) {
+            // only the visible one: the hidden film (wide or compact) never loads
+            vids.forEach(function (v) { if (v.offsetParent) { v.src = v.dataset.src; v.controls = still; } });
+            return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                var v = e.target;
+                if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(function () {}); }
+                else if (v.src) v.pause();
+            });
+        }, { rootMargin: '200px 0px' });
+        vids.forEach(function (v) { io.observe(v); });
+    })();
+</script>
+</body>
+</html>
